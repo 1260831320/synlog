@@ -11,6 +11,16 @@ target/
 .idea/libraries/
 .idea/workspace.xml
 .idea/encodings.xml
+.idea/httpRequests/
+.idea/shelf/
+.idea/dataSources/
+.idea/dataSources.ids
+.idea/dataSources.local.xml
+.idea/sqlDataSources.xml
+.idea/dynamic.xml
+.idea/usage.statistics.xml
+.idea/runConfigurations/
+.run/
 *.iws
 *.iml
 *.ipr
@@ -39,3 +49,29 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Local Runtime Config ###
+.env
+.env.*
+!.env.example
+!.env.sample
+*.local
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
+**/application-*.local.yml
+**/application-*.local.yaml
+**/application-*.local.properties
+**/bootstrap-local.yml
+**/bootstrap-local.yaml
+**/bootstrap-local.properties
+**/bootstrap-*.local.yml
+**/bootstrap-*.local.yaml
+**/bootstrap-*.local.properties
+
+### Frontend ###
+**/node_modules/
+**/dist/
+**/.vite/
+**/coverage/
+*.tsbuildinfo
