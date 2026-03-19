@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: synlog
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      timeout: 2s
+
+server:
+  port: ${SERVER_PORT:8080}
+
+synlog:
+  auth:
+    token-store: ${SYNLOG_AUTH_TOKEN_STORE:memory}
+    token-ttl: ${SYNLOG_AUTH_TOKEN_TTL:PT8H}
