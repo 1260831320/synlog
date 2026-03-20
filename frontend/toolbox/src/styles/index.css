@@ -175,6 +175,18 @@ img {
   flex-wrap: wrap;
 }
 
+.loading-hint {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(47, 124, 247, 0.1);
+  color: var(--primary-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .summary-grid {
   display: grid;
   gap: 20px;
@@ -185,6 +197,10 @@ img {
   display: grid;
   gap: 10px;
   padding: 22px;
+}
+
+.summary-card.is-loading {
+  background: linear-gradient(180deg, rgba(247, 250, 255, 0.96), rgba(242, 247, 255, 0.9));
 }
 
 .summary-card__label {

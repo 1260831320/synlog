@@ -7,7 +7,8 @@ import { listInventoryRecords } from '@/modules/inventory/api'
 import InventoryFormDialog from '../components/InventoryFormDialog.vue'
 import type { DifferenceType, InventoryRecord, InventoryRecordQuery } from '../types'
 
-const loading = ref(false)
+const loading = ref(true)
+const hasLoaded = ref(false)
 const dialogVisible = ref(false)
 const editingRecord = ref<InventoryRecord | null>(null)
 const dateRange = ref<[string, string] | []>([])
@@ -38,6 +39,8 @@ const currencyFormatter = new Intl.NumberFormat('zh-CN', {
   maximumFractionDigits: 2,
 })
 
+const initialLoading = computed(() => loading.value && !hasLoaded.value)
+
 function formatCurrency(value: number) {
   return `¥${currencyFormatter.format(value)}`
 }
@@ -55,6 +58,31 @@ function resolveDifferenceType(priceDiff: number): DifferenceType {
 }
 
 const summaryCards = computed(() => {
+  if (!hasLoaded.value) {
+    return [
+      {
+        label: '命中记录',
+        value: '加载中',
+        note: '正在读取库存台账数据。',
+      },
+      {
+        label: '当前页记录',
+        value: '加载中',
+        note: '首次进入页面时先展示加载提示。',
+      },
+      {
+        label: '当前页入库金额',
+        value: '加载中',
+        note: '避免先闪出 0 再刷新成真实值。',
+      },
+      {
+        label: '当前页差价',
+        value: '加载中',
+        note: '数据准备完成后再展示统计结果。',
+      },
+    ]
+  }
+
   const inboundAmount = tableData.value.reduce((sum, item) => sum + item.inboundAmount, 0)
   const outboundAmount = tableData.value.reduce((sum, item) => sum + item.outboundAmount, 0)
   const diffAmount = tableData.value.reduce((sum, item) => sum + item.priceDiff, 0)
@@ -98,6 +126,7 @@ async function fetchList() {
     total.value = result.total
     query.pageNum = result.pageNum
     query.pageSize = result.pageSize
+    hasLoaded.value = true
   } finally {
     loading.value = false
   }
@@ -160,13 +189,19 @@ onMounted(() => {
       </div>
 
       <div class="page-actions">
+        <span v-if="loading" class="loading-hint">正在加载库存数据...</span>
         <el-button @click="fetchList">刷新</el-button>
         <el-button type="primary" @click="openCreateDialog">新增记录</el-button>
       </div>
     </header>
 
     <section class="summary-grid inventory-page__summary">
-      <article v-for="item in summaryCards" :key="item.label" class="summary-card surface-panel">
+      <article
+        v-for="item in summaryCards"
+        :key="item.label"
+        class="summary-card surface-panel"
+        :class="{ 'is-loading': initialLoading }"
+      >
         <span class="summary-card__label">{{ item.label }}</span>
         <strong class="summary-card__value">{{ item.value }}</strong>
         <p class="summary-card__note">{{ item.note }}</p>
@@ -252,6 +287,7 @@ onMounted(() => {
         <el-table
           :data="tableData"
           v-loading="loading"
+          element-loading-text="正在加载库存数据..."
           row-key="id"
           style="width: 100%;"
           empty-text="暂无符合条件的库存记录"
@@ -315,7 +351,9 @@ onMounted(() => {
       </div>
 
       <div class="table-footer">
-        <p class="page-caption">共 {{ total }} 条记录，支持分页浏览和单条维护。</p>
+        <p class="page-caption">
+          {{ hasLoaded ? `共 ${total} 条记录，支持分页浏览和单条维护。` : '正在准备台账数据...' }}
+        </p>
         <el-pagination
           :current-page="query.pageNum"
           :page-size="query.pageSize"

@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { portalLinks, workspaceEntries } from '@/modules/system/toolbox'
 import { useAuthStore } from '@/stores/auth'
 
+const SIDEBAR_COLLAPSED_KEY = 'toolbox.sidebarCollapsed'
+
+function readSidebarCollapsed() {
+  const cachedValue = window.sessionStorage.getItem(SIDEBAR_COLLAPSED_KEY)
+  return cachedValue === '1'
+}
+
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const sidebarCollapsed = ref(readSidebarCollapsed())
 
 const currentPageTitle = computed(() => String(route.meta.title ?? '工作台'))
 
@@ -22,6 +30,11 @@ const sessionLabel = computed(() => {
     hour12: false,
   }).format(new Date(authStore.expiresAt))
 })
+
+function toggleSidebar() {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  window.sessionStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed.value ? '1' : '0')
+}
 
 async function handleLogout() {
   await authStore.signOut()
@@ -64,12 +77,23 @@ async function handleLogout() {
       </div>
     </header>
 
-    <div class="workspace-shell__body">
-      <aside class="workspace-sidebar surface-panel">
+    <div class="workspace-shell__body" :class="{ 'is-collapsed': sidebarCollapsed }">
+      <aside class="workspace-sidebar surface-panel" :class="{ 'workspace-sidebar--collapsed': sidebarCollapsed }">
         <div class="workspace-sidebar__heading">
-          <span class="page-kicker">业务入口</span>
-          <h2>{{ currentPageTitle }}</h2>
-          <p>业务模块固定在左侧，切换页面时不需要回到顶部再找入口。</p>
+          <div class="workspace-sidebar__heading-main">
+            <span v-if="!sidebarCollapsed" class="page-kicker">业务入口</span>
+            <h2 v-if="!sidebarCollapsed">{{ currentPageTitle }}</h2>
+            <p v-if="!sidebarCollapsed">左侧入口支持折叠，尽量把空间留给右侧主工作区。</p>
+          </div>
+
+          <el-button
+            class="workspace-sidebar__toggle"
+            text
+            :title="sidebarCollapsed ? '展开侧栏' : '收起侧栏'"
+            @click="toggleSidebar"
+          >
+            {{ sidebarCollapsed ? '展开' : '收起' }}
+          </el-button>
         </div>
 
         <nav class="workspace-sidebar__nav">
@@ -78,9 +102,10 @@ async function handleLogout() {
             :key="item.id"
             :to="item.path"
             class="workspace-sidebar__link"
+            :title="item.title"
           >
             <span class="workspace-sidebar__link-mark">{{ item.shortLabel }}</span>
-            <span class="workspace-sidebar__link-text">
+            <span v-if="!sidebarCollapsed" class="workspace-sidebar__link-text">
               <strong>{{ item.title }}</strong>
               <small>{{ item.hint }}</small>
             </span>
@@ -222,9 +247,14 @@ async function handleLogout() {
 
 .workspace-shell__body {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
+  transition: grid-template-columns var(--transition-base);
+}
+
+.workspace-shell__body.is-collapsed {
+  grid-template-columns: 92px minmax(0, 1fr);
 }
 
 .workspace-sidebar {
@@ -232,23 +262,41 @@ async function handleLogout() {
   top: 108px;
   display: grid;
   gap: 20px;
-  padding: 22px 18px;
+  padding: 18px 14px;
+}
+
+.workspace-sidebar--collapsed {
+  padding-inline: 10px;
 }
 
 .workspace-sidebar__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.workspace-sidebar__heading-main {
   display: grid;
   gap: 10px;
 }
 
-.workspace-sidebar__heading h2 {
+.workspace-sidebar__heading-main h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 22px;
 }
 
-.workspace-sidebar__heading p {
+.workspace-sidebar__heading-main p {
   margin: 0;
   color: var(--text-secondary);
   line-height: 1.75;
+}
+
+.workspace-sidebar__toggle {
+  min-height: auto;
+  padding: 6px 8px;
+  color: var(--primary-strong);
+  white-space: nowrap;
 }
 
 .workspace-sidebar__nav {
@@ -261,13 +309,19 @@ async function handleLogout() {
   grid-template-columns: 38px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  padding: 14px 12px;
+  padding: 12px 10px;
   border-radius: 18px;
   color: var(--text-secondary);
   transition:
     background-color var(--transition-base),
     color var(--transition-base),
     box-shadow var(--transition-base);
+}
+
+.workspace-sidebar--collapsed .workspace-sidebar__link {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding-inline: 8px;
 }
 
 .workspace-sidebar__link:hover,
@@ -314,6 +368,7 @@ async function handleLogout() {
 
 .workspace-shell__main {
   width: 100%;
+  min-width: 0;
 }
 
 @media (max-width: 1120px) {
@@ -327,12 +382,25 @@ async function handleLogout() {
     justify-content: flex-start;
   }
 
-  .workspace-shell__body {
+  .workspace-shell__body,
+  .workspace-shell__body.is-collapsed {
     grid-template-columns: 1fr;
   }
 
-  .workspace-sidebar {
+  .workspace-sidebar,
+  .workspace-sidebar--collapsed {
     position: static;
+    padding-inline: 14px;
+  }
+
+  .workspace-sidebar__heading {
+    align-items: center;
+  }
+
+  .workspace-sidebar--collapsed .workspace-sidebar__link {
+    grid-template-columns: 38px minmax(0, 1fr);
+    justify-items: stretch;
+    padding-inline: 10px;
   }
 }
 
