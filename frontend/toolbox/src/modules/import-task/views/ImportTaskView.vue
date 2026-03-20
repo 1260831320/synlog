@@ -7,7 +7,8 @@ import { createImportTask, listImportTasks } from '@/modules/import-task/api'
 
 import type { ImportTask, ImportTaskQuery } from '../types'
 
-const loading = ref(false)
+const loading = ref(true)
+const hasLoaded = ref(false)
 const uploading = ref(false)
 const latestTask = ref<ImportTask | null>(null)
 const tableData = ref<ImportTask[]>([])
@@ -36,9 +37,30 @@ const pipelineStages = [
   '反馈结果',
 ]
 
+const initialLoading = computed(() => loading.value && !hasLoaded.value)
 const focusedTask = computed(() => latestTask.value ?? tableData.value[0] ?? null)
 
 const summaryCards = computed(() => {
+  if (!hasLoaded.value) {
+    return [
+      {
+        label: '进行中任务',
+        value: '加载中',
+        note: '正在读取导入任务统计。',
+      },
+      {
+        label: '完成任务',
+        value: '加载中',
+        note: '首次进入页面先展示轻提示。',
+      },
+      {
+        label: '失败任务',
+        value: '加载中',
+        note: '等待真实数据返回后再展示统计结果。',
+      },
+    ]
+  }
+
   const activeCount = tableData.value.filter((task) =>
     ['uploaded', 'parsing', 'validated'].includes(task.status),
   ).length
@@ -71,6 +93,7 @@ async function fetchList() {
     const result = await listImportTasks({ ...query })
     tableData.value = result.list
     total.value = result.total
+    hasLoaded.value = true
   } finally {
     loading.value = false
   }
@@ -132,12 +155,18 @@ onMounted(() => {
       </div>
 
       <div class="page-actions">
+        <span v-if="loading" class="loading-hint">正在加载导入任务...</span>
         <el-button @click="fetchList">刷新</el-button>
       </div>
     </header>
 
     <section class="summary-grid import-page__summary">
-      <article v-for="item in summaryCards" :key="item.label" class="summary-card surface-panel">
+      <article
+        v-for="item in summaryCards"
+        :key="item.label"
+        class="summary-card surface-panel"
+        :class="{ 'is-loading': initialLoading }"
+      >
         <span class="summary-card__label">{{ item.label }}</span>
         <strong class="summary-card__value">{{ item.value }}</strong>
         <p class="summary-card__note">{{ item.note }}</p>
@@ -213,11 +242,13 @@ onMounted(() => {
         </article>
       </div>
 
+      <div v-else-if="initialLoading" class="empty-state">正在加载任务焦点数据...</div>
+
       <div v-if="focusedTask?.failureReason" class="import-page__error">
         {{ focusedTask.failureReason }}
       </div>
 
-      <div v-if="!focusedTask" class="empty-state">最近上传的任务会显示在这里。</div>
+      <div v-if="!focusedTask && !initialLoading" class="empty-state">最近上传的任务会显示在这里。</div>
     </section>
 
     <section class="section-shell surface-panel">
@@ -263,6 +294,7 @@ onMounted(() => {
         <el-table
           :data="tableData"
           v-loading="loading"
+          element-loading-text="正在加载导入任务..."
           row-key="id"
           style="width: 100%;"
           empty-text="暂无导入任务"
@@ -286,7 +318,9 @@ onMounted(() => {
       </div>
 
       <div class="table-footer">
-        <p class="page-caption">共 {{ total }} 个任务，后续可继续挂接明细和日志入口。</p>
+        <p class="page-caption">
+          {{ hasLoaded ? `共 ${total} 个任务，后续可继续挂接明细和日志入口。` : '正在准备导入任务数据...' }}
+        </p>
         <el-pagination
           :current-page="query.pageNum"
           :page-size="query.pageSize"
