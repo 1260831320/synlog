@@ -83,12 +83,19 @@ async function handleSubmit() {
           </el-form-item>
         </div>
 
-        <el-button type="primary" class="login-card__submit" :loading="loading" @click="handleSubmit">
+        <el-button
+          type="primary"
+          native-type="submit"
+          class="login-card__submit"
+          :loading="loading"
+        >
           登录
         </el-button>
       </el-form>
 
-      <p v-if="isMockMode" class="login-card__tip">Mock 环境可使用 `demo.admin / toolbox` 或 `demo.viewer / toolbox`。</p>
+      <p v-if="isMockMode" class="login-card__tip">
+        Mock 环境可使用 `demo.admin / toolbox` 或 `demo.viewer / toolbox`。
+      </p>
     </section>
   </div>
 </template>

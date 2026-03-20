@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
 import { getCurrentManual } from '@/modules/system/api'
+import PortalTopBar from '@/modules/system/components/PortalTopBar.vue'
 import ManualDocumentPanel from '@/modules/system/components/ManualDocumentPanel.vue'
 import type { UserManualDocument } from '@/modules/system/types'
 
-const router = useRouter()
 const loading = ref(false)
 const manual = ref<UserManualDocument | null>(null)
 const errorMessage = ref('')
@@ -31,16 +30,16 @@ onMounted(() => {
 
 <template>
   <div class="manual-page">
+    <PortalTopBar />
+
     <header class="manual-page__header">
       <div>
         <span class="page-kicker">公开文档入口</span>
         <h1>平台手册</h1>
-        <p>手册入口保持稳定，后续无论内容来自内联文本还是 OSS 地址，都沿用同一路由。</p>
+        <p>手册入口固定在顶部导航中，进入任何公开页面都能快速切回这里。</p>
       </div>
 
       <div class="manual-page__actions">
-        <el-button @click="router.push('/')">返回首页</el-button>
-        <el-button @click="router.push('/login')">登录</el-button>
         <el-button type="primary" @click="fetchManual">刷新手册</el-button>
       </div>
     </header>
@@ -55,7 +54,7 @@ onMounted(() => {
   gap: 24px;
   width: min(1180px, calc(100vw - 40px));
   min-height: 100vh;
-  padding: 24px 0 40px;
+  padding: 16px 0 40px;
   margin: 0 auto;
 }
 
@@ -94,15 +93,7 @@ onMounted(() => {
 @media (max-width: 720px) {
   .manual-page {
     width: min(100vw - 24px, 100vw - 24px);
-    padding-top: 18px;
-  }
-
-  .manual-page__actions {
-    width: 100%;
-  }
-
-  .manual-page__actions :deep(.el-button) {
-    flex: 1 1 100%;
+    padding-top: 12px;
   }
 }
 </style>

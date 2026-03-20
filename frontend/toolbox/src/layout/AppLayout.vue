@@ -10,6 +10,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 
 const currentPageTitle = computed(() => String(route.meta.title ?? '工作台'))
+
 const sessionLabel = computed(() => {
   if (!authStore.expiresAt) {
     return '当前会话'
@@ -30,50 +31,67 @@ async function handleLogout() {
 
 <template>
   <div class="workspace-shell">
-    <header class="workspace-shell__header surface-panel">
-      <div class="workspace-shell__brand">
-        <RouterLink to="/" class="workspace-brand">
-          <span class="workspace-brand__mark">TB</span>
-          <span>
+    <header class="workspace-shell__topbar">
+      <div class="workspace-shell__topbar-inner">
+        <RouterLink to="/" class="workspace-shell__brand">
+          <span class="workspace-shell__mark">TB</span>
+          <span class="workspace-shell__brand-text">
             <strong>ToolBox</strong>
             <small>企业后台工具箱</small>
           </span>
         </RouterLink>
 
-        <div class="workspace-shell__caption">
-          <span class="page-kicker">当前页面</span>
-          <strong>{{ currentPageTitle }}</strong>
+        <nav class="workspace-shell__portal-nav">
+          <RouterLink
+            v-for="item in portalLinks"
+            :key="item.path"
+            :to="item.path"
+            class="workspace-shell__portal-link"
+            :class="{ 'is-active': route.path === item.path }"
+          >
+            {{ item.title }}
+          </RouterLink>
+        </nav>
+
+        <div class="workspace-shell__top-actions">
+          <div class="workspace-shell__user">
+            <strong>{{ authStore.user?.name ?? '当前用户' }}</strong>
+            <span>{{ authStore.user?.roleName ?? '已登录' }} · {{ sessionLabel }}</span>
+          </div>
+
+          <el-button @click="handleLogout">退出登录</el-button>
         </div>
-      </div>
-
-      <nav class="workspace-shell__nav">
-        <RouterLink
-          v-for="item in workspaceEntries"
-          :key="item.id"
-          :to="item.path"
-          class="workspace-nav-link"
-        >
-          {{ item.title }}
-        </RouterLink>
-      </nav>
-
-      <div class="workspace-shell__actions">
-        <RouterLink v-for="item in portalLinks" :key="item.path" :to="item.path" class="workspace-link">
-          {{ item.title }}
-        </RouterLink>
-
-        <div class="workspace-user">
-          <strong>{{ authStore.user?.name ?? '当前用户' }}</strong>
-          <span>{{ authStore.user?.roleName ?? '已登录' }} · {{ sessionLabel }}</span>
-        </div>
-
-        <el-button @click="handleLogout">退出登录</el-button>
       </div>
     </header>
 
-    <main class="workspace-shell__main">
-      <RouterView />
-    </main>
+    <div class="workspace-shell__body">
+      <aside class="workspace-sidebar surface-panel">
+        <div class="workspace-sidebar__heading">
+          <span class="page-kicker">业务入口</span>
+          <h2>{{ currentPageTitle }}</h2>
+          <p>业务模块固定在左侧，切换页面时不需要回到顶部再找入口。</p>
+        </div>
+
+        <nav class="workspace-sidebar__nav">
+          <RouterLink
+            v-for="item in workspaceEntries"
+            :key="item.id"
+            :to="item.path"
+            class="workspace-sidebar__link"
+          >
+            <span class="workspace-sidebar__link-mark">{{ item.shortLabel }}</span>
+            <span class="workspace-sidebar__link-text">
+              <strong>{{ item.title }}</strong>
+              <small>{{ item.hint }}</small>
+            </span>
+          </RouterLink>
+        </nav>
+      </aside>
+
+      <main class="workspace-shell__main">
+        <RouterView />
+      </main>
+    </div>
   </div>
 </template>
 
@@ -83,31 +101,49 @@ async function handleLogout() {
   gap: 20px;
   width: var(--page-width);
   min-height: 100vh;
-  padding: 20px 0 36px;
+  padding: 16px 0 36px;
   margin: 0 auto;
 }
 
-.workspace-shell__header {
+.workspace-shell__topbar {
+  position: sticky;
+  top: 16px;
+  z-index: 35;
+}
+
+.workspace-shell__topbar-inner {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 20px;
-  padding: 18px 22px;
+  gap: 16px;
+  min-height: 72px;
+  padding: 14px 18px;
+  border: 1px solid rgba(31, 85, 163, 0.12);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(247, 251, 255, 0.74));
+  box-shadow: 0 16px 36px rgba(30, 79, 150, 0.1);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+.workspace-shell__topbar-inner::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(243, 247, 252, 0.88));
+  pointer-events: none;
+  transform: translateY(100%);
 }
 
 .workspace-shell__brand {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.workspace-brand {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
-.workspace-brand__mark {
+.workspace-shell__mark {
   display: grid;
   width: 42px;
   height: 42px;
@@ -119,45 +155,38 @@ async function handleLogout() {
   font-weight: 700;
 }
 
-.workspace-brand strong {
-  display: block;
+.workspace-shell__brand-text {
+  display: grid;
+}
+
+.workspace-shell__brand-text strong {
   font-size: 18px;
 }
 
-.workspace-brand small,
-.workspace-shell__caption span,
-.workspace-user span {
+.workspace-shell__brand-text small,
+.workspace-shell__user span {
+  margin-top: 4px;
   color: var(--text-tertiary);
   font-size: 12px;
 }
 
-.workspace-shell__caption {
-  display: grid;
-  gap: 6px;
-}
-
-.workspace-shell__caption strong {
-  font-size: 14px;
-}
-
-.workspace-shell__nav,
-.workspace-shell__actions {
+.workspace-shell__portal-nav,
+.workspace-shell__top-actions {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.workspace-shell__nav {
+.workspace-shell__portal-nav {
   justify-content: center;
 }
 
-.workspace-shell__actions {
+.workspace-shell__top-actions {
   justify-content: flex-end;
 }
 
-.workspace-nav-link,
-.workspace-link {
+.workspace-shell__portal-link {
   display: inline-flex;
   align-items: center;
   min-height: 38px;
@@ -169,57 +198,155 @@ async function handleLogout() {
     color var(--transition-base);
 }
 
-.workspace-nav-link.router-link-active {
-  background: #ebf3ff;
+.workspace-shell__portal-link:hover,
+.workspace-shell__portal-link.is-active {
+  background: rgba(237, 244, 255, 0.92);
   color: var(--primary-strong);
+}
+
+.workspace-shell__portal-link.is-active {
   font-weight: 600;
 }
 
-.workspace-link:hover,
-.workspace-nav-link:hover {
-  background: #f3f8ff;
-  color: var(--text-primary);
-}
-
-.workspace-user {
+.workspace-shell__user {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   padding: 10px 14px;
   border-radius: 16px;
-  background: #f6f9fe;
+  background: rgba(246, 249, 254, 0.92);
 }
 
-.workspace-user strong {
+.workspace-shell__user strong {
   font-size: 14px;
 }
 
-.workspace-shell__main {
-  width: var(--content-width);
-  margin: 0 auto;
+.workspace-shell__body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
 }
 
-@media (max-width: 1220px) {
-  .workspace-shell__header {
+.workspace-sidebar {
+  position: sticky;
+  top: 108px;
+  display: grid;
+  gap: 20px;
+  padding: 22px 18px;
+}
+
+.workspace-sidebar__heading {
+  display: grid;
+  gap: 10px;
+}
+
+.workspace-sidebar__heading h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.workspace-sidebar__heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.workspace-sidebar__nav {
+  display: grid;
+  gap: 10px;
+}
+
+.workspace-sidebar__link {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  border-radius: 18px;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.workspace-sidebar__link:hover,
+.workspace-sidebar__link.router-link-active {
+  background: #eef5ff;
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px rgba(47, 124, 247, 0.12);
+}
+
+.workspace-sidebar__link.router-link-active {
+  color: var(--primary-strong);
+}
+
+.workspace-sidebar__link-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 14px;
+  background: #f4f8ff;
+  color: var(--primary-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.workspace-sidebar__link.router-link-active .workspace-sidebar__link-mark {
+  background: linear-gradient(180deg, #2f7cf7, #165dcb);
+  color: #ffffff;
+}
+
+.workspace-sidebar__link-text {
+  display: grid;
+  gap: 4px;
+}
+
+.workspace-sidebar__link-text strong {
+  font-size: 15px;
+}
+
+.workspace-sidebar__link-text small {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.workspace-shell__main {
+  width: 100%;
+}
+
+@media (max-width: 1120px) {
+  .workspace-shell__topbar-inner {
+    grid-template-columns: 1fr;
+    justify-items: flex-start;
+  }
+
+  .workspace-shell__portal-nav,
+  .workspace-shell__top-actions {
+    justify-content: flex-start;
+  }
+
+  .workspace-shell__body {
     grid-template-columns: 1fr;
   }
 
-  .workspace-shell__nav,
-  .workspace-shell__actions {
-    justify-content: flex-start;
+  .workspace-sidebar {
+    position: static;
   }
 }
 
 @media (max-width: 720px) {
   .workspace-shell {
-    padding-top: 14px;
+    padding-top: 12px;
   }
 
-  .workspace-shell__brand {
-    align-items: flex-start;
-    flex-direction: column;
+  .workspace-shell__topbar {
+    top: 12px;
   }
 
-  .workspace-shell__main {
+  .workspace-shell__portal-nav,
+  .workspace-shell__top-actions {
     width: 100%;
   }
 }

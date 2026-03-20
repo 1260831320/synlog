@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 
+import PortalTopBar from '@/modules/system/components/PortalTopBar.vue'
 import ToolEntryCard from '@/modules/system/components/ToolEntryCard.vue'
 import { workspaceEntries } from '@/modules/system/toolbox'
 import type { ToolboxEntry } from '@/modules/system/toolbox'
@@ -11,16 +12,16 @@ const authStore = useAuthStore()
 
 const featureBlocks = [
   {
-    title: '从平台首页直接进入任务',
-    description: '把高频工具放在统一入口层，减少通过菜单层层查找功能的成本。',
+    title: '固定导航减少来回跳转',
+    description: '首页、介绍页和手册页的公共入口固定在顶部，业务模块固定在工作台左侧。',
   },
   {
-    title: '让登录守卫保持一致',
-    description: '首页、业务路由和默认跳转遵循同一套规则，避免入口逻辑不一致。',
+    title: '业务页保持后台工具标准',
+    description: '标题区、查询区、表格区和状态反馈都围绕执行效率组织，而不是展示叙事。',
   },
   {
-    title: '业务页回到后台工具标准',
-    description: '标题区、查询区、表格区、状态反馈全部围绕执行效率组织，而不是展示叙事。',
+    title: '交互动作保持克制',
+    description: '介绍页保留适度的缓动效果，进入业务模块后只保留必要的操作反馈。',
   },
 ]
 
@@ -46,11 +47,13 @@ function openEntry(entry: ToolboxEntry) {
 
 <template>
   <div class="landing-page">
+    <PortalTopBar />
+
     <section class="landing-hero" v-reveal>
       <span class="page-kicker">平台介绍页</span>
-      <h1>企业工具平台不需要花哨，但需要稳定、清晰、能快速进入工作状态。</h1>
+      <h1>把入口放在固定位置，让页面滚动不再打断操作路径。</h1>
       <p>
-        这一页只承担平台形象与能力说明，因此允许使用更克制的滚动揭示和淡入效果。真正进入业务页面后，交互回到简洁、直接的后台模式。
+        介绍页可以有适度的展示感，但顶部导航保持固定，用户在阅读过程中依然能快速切回首页、手册或工作台。
       </p>
 
       <div class="landing-hero__actions">
@@ -63,14 +66,19 @@ function openEntry(entry: ToolboxEntry) {
       <div class="landing-story surface-panel" v-reveal="80">
         <div class="landing-story__copy">
           <span class="page-kicker">设计原则</span>
-          <h2>蓝白科技风，强调秩序感与效率。</h2>
+          <h2>入口固定，内容专注，动作简洁。</h2>
           <p>
-            首页保留一点展示感，让用户快速理解平台；业务页则控制动画、收紧文案，让查询、录入、上传和分页成为真正的主角。
+            首页面向平台入口，介绍页建立专业感，业务页回归效率优先。导航布局尽量稳定，避免把常用操作藏在滚动很远的位置。
           </p>
         </div>
 
         <div class="landing-story__list">
-          <article v-for="(item, index) in featureBlocks" :key="item.title" class="landing-note" v-reveal="140 + index * 60">
+          <article
+            v-for="(item, index) in featureBlocks"
+            :key="item.title"
+            class="landing-note"
+            v-reveal="140 + index * 60"
+          >
             <strong>{{ item.title }}</strong>
             <p>{{ item.description }}</p>
           </article>
@@ -98,7 +106,7 @@ function openEntry(entry: ToolboxEntry) {
       <div class="landing-entries">
         <header class="landing-entries__header" v-reveal="60">
           <span class="page-kicker">可进入模块</span>
-          <h2>从介绍页也能直接进入当前工具能力。</h2>
+          <h2>在介绍页也能直接进入当前工具能力。</h2>
         </header>
 
         <div class="landing-entry-grid">
@@ -120,14 +128,14 @@ function openEntry(entry: ToolboxEntry) {
   display: grid;
   gap: 32px;
   width: min(1240px, calc(100vw - 40px));
-  padding: 32px 0 48px;
+  padding: 16px 0 48px;
   margin: 0 auto;
 }
 
 .landing-hero {
   display: grid;
   gap: 18px;
-  min-height: 72vh;
+  min-height: 64vh;
   align-content: center;
   padding: clamp(24px, 6vw, 48px) 0;
 }
@@ -270,7 +278,7 @@ function openEntry(entry: ToolboxEntry) {
 @media (max-width: 720px) {
   .landing-page {
     width: min(100vw - 24px, 100vw - 24px);
-    padding-top: 20px;
+    padding-top: 12px;
   }
 
   .landing-hero__actions :deep(.el-button) {
