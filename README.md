@@ -1,34 +1,33 @@
 # Synlog
 
-Synlog is an internal workspace that combines a Spring Boot backend, a Vue frontend, and MySQL bootstrap scripts.
-The current delivery includes a complete frontend login flow, mock-based authentication for UI integration,
-reserved backend authentication/manual APIs, and a first-pass user manual/document set.
+Synlog 是一个内部工作空间，包含 Spring Boot 后端、Vue 前端和 MySQL 初始化脚本。
+当前交付版本已经具备完整的前端登录流程、用于界面联调的 Mock 认证、预留的认证/手册 API，以及首版用户手册文档集。
 
-## Repository Structure
+## 仓库结构
 
-- `src/`: Spring Boot backend source
-- `frontend/toolbox`: Vue 3 + Vite frontend workspace
-- `database/mysql`: MySQL bootstrap scripts
-- `docs`: user manual, API contract, development notes, and architecture overview
+- `src/`: Spring Boot 后端源码
+- `frontend/toolbox`: Vue 3 + Vite 前端工作区
+- `database/mysql`: MySQL 初始化脚本
+- `docs`: 用户手册、API 合同、开发说明和架构说明
 
-## Current Scope
+## 当前范围
 
-- Frontend login page with mock sign-in flow
-- Login/session/manual API contracts shared between frontend and backend
-- Backend scaffold based on Spring Security with reserved Redis token storage
-- Manual entry button on the login page, with a future OSS-based manual source reserved
+- 带 Mock 登录流程的前端登录页
+- 前后端共用的登录 / 会话 / 手册 API 合同
+- 基于 Spring Security 的后端认证骨架，并预留 Redis Token 存储
+- 登录页上的使用手册按钮，后续可切换到基于 OSS 的手册来源
 
-## Quick Start
+## 快速开始
 
-### Backend
+### 后端
 
 ```bash
 mvn spring-boot:run
 ```
 
-Default URL: `http://localhost:8080`
+默认地址：`http://localhost:8080`
 
-### Frontend
+### 前端
 
 ```bash
 cd frontend/toolbox
@@ -36,19 +35,19 @@ npm install
 npm run dev
 ```
 
-Default URL: `http://localhost:5173`
+默认地址：`http://localhost:5173`
 
-Use `frontend/toolbox/.env.example` as the local environment template.
+本地环境变量模板请参考 `frontend/toolbox/.env.example`。
 
-## Verification
+## 验证
 
-- Frontend build: `cmd /c npm run build`
-- Backend test: `mvn test`
+- 前端构建：`cmd /c npm run build`
+- 后端测试：`mvn test`
 
-## Document Index
+## 文档索引
 
-- [Documentation Overview](docs/README.md)
-- [User Manual](docs/user-manual.md)
-- [Auth and Manual API Contract](docs/auth-and-manual-api.md)
-- [Development Guide](docs/development-guide.md)
-- [Architecture Overview](docs/architecture.md)
+- [文档总览](docs/README.md)
+- [用户手册](docs/user-manual.md)
+- [认证与手册 API 合同](docs/auth-and-manual-api.md)
+- [开发指南](docs/development-guide.md)
+- [架构说明](docs/architecture.md)

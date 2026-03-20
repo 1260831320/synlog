@@ -14,7 +14,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException exception) {
         FieldError fieldError = exception.getBindingResult().getFieldError();
-        String message = fieldError != null ? fieldError.getDefaultMessage() : "Invalid request payload";
+        String message = fieldError != null ? fieldError.getDefaultMessage() : "请求参数不合法";
         return ResponseEntity.badRequest().body(ApiResponse.failure(40001, message));
     }
 
@@ -32,6 +32,6 @@ public class ApiExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception exception) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.failure(50000, "Service temporarily unavailable"));
+                .body(ApiResponse.failure(50000, "服务暂时不可用"));
     }
 }

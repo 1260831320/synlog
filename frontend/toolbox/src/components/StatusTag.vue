@@ -31,55 +31,42 @@ const tone = computed(() => currentOption.value?.type ?? 'info')
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
-.status-pill::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.9;
-}
-
 .status-pill--primary {
-  border-color: rgba(141, 192, 255, 0.18);
-  background: rgba(141, 192, 255, 0.12);
-  color: #d4e7ff;
+  border-color: rgba(47, 124, 247, 0.14);
+  background: rgba(47, 124, 247, 0.1);
+  color: #165dcb;
 }
 
 .status-pill--success {
-  border-color: rgba(137, 224, 196, 0.18);
-  background: rgba(137, 224, 196, 0.12);
-  color: #c8f7e8;
+  border-color: rgba(31, 157, 103, 0.14);
+  background: rgba(31, 157, 103, 0.1);
+  color: #1f9d67;
 }
 
 .status-pill--warning {
-  border-color: rgba(242, 190, 125, 0.18);
-  background: rgba(242, 190, 125, 0.12);
-  color: #ffe0b2;
+  border-color: rgba(217, 131, 36, 0.14);
+  background: rgba(217, 131, 36, 0.1);
+  color: #b76e1f;
 }
 
 .status-pill--danger {
-  border-color: rgba(255, 156, 171, 0.18);
-  background: rgba(255, 156, 171, 0.12);
-  color: #ffd3db;
+  border-color: rgba(208, 76, 95, 0.14);
+  background: rgba(208, 76, 95, 0.1);
+  color: #c23a4e;
 }
 
 .status-pill--info {
-  border-color: rgba(184, 196, 219, 0.14);
-  background: rgba(184, 196, 219, 0.08);
-  color: #e4ecff;
+  border-color: rgba(74, 100, 129, 0.14);
+  background: rgba(74, 100, 129, 0.1);
+  color: #4a6481;
 }
 </style>

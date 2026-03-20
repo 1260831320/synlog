@@ -8,6 +8,16 @@ const TOKEN_KEY = 'toolbox.token'
 const USER_KEY = 'toolbox.user'
 const EXPIRES_AT_KEY = 'toolbox.expiresAt'
 
+function getSessionStorage() {
+  return window.sessionStorage
+}
+
+function clearLegacyLocalSession() {
+  window.localStorage.removeItem(TOKEN_KEY)
+  window.localStorage.removeItem(USER_KEY)
+  window.localStorage.removeItem(EXPIRES_AT_KEY)
+}
+
 function isSessionExpired(expiresAt: string) {
   if (!expiresAt) {
     return false
@@ -18,7 +28,7 @@ function isSessionExpired(expiresAt: string) {
 }
 
 function readUser() {
-  const cachedUser = localStorage.getItem(USER_KEY)
+  const cachedUser = getSessionStorage().getItem(USER_KEY)
 
   if (!cachedUser) {
     return null
@@ -27,33 +37,36 @@ function readUser() {
   try {
     return JSON.parse(cachedUser) as UserProfile
   } catch {
-    localStorage.removeItem(USER_KEY)
+    getSessionStorage().removeItem(USER_KEY)
     return null
   }
 }
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref(localStorage.getItem(TOKEN_KEY) ?? '')
+  clearLegacyLocalSession()
+
+  const token = ref(getSessionStorage().getItem(TOKEN_KEY) ?? '')
   const user = ref<UserProfile | null>(readUser())
-  const expiresAt = ref(localStorage.getItem(EXPIRES_AT_KEY) ?? '')
+  const expiresAt = ref(getSessionStorage().getItem(EXPIRES_AT_KEY) ?? '')
   const isAuthenticated = computed(() => Boolean(token.value) && !isSessionExpired(expiresAt.value))
 
   function setSession(session: LoginResult) {
     token.value = session.token
     user.value = session.user
     expiresAt.value = session.expiresAt
-    localStorage.setItem(TOKEN_KEY, session.token)
-    localStorage.setItem(USER_KEY, JSON.stringify(session.user))
-    localStorage.setItem(EXPIRES_AT_KEY, session.expiresAt)
+    getSessionStorage().setItem(TOKEN_KEY, session.token)
+    getSessionStorage().setItem(USER_KEY, JSON.stringify(session.user))
+    getSessionStorage().setItem(EXPIRES_AT_KEY, session.expiresAt)
   }
 
   function clearSession() {
     token.value = ''
     user.value = null
     expiresAt.value = ''
-    localStorage.removeItem(TOKEN_KEY)
-    localStorage.removeItem(USER_KEY)
-    localStorage.removeItem(EXPIRES_AT_KEY)
+    getSessionStorage().removeItem(TOKEN_KEY)
+    getSessionStorage().removeItem(USER_KEY)
+    getSessionStorage().removeItem(EXPIRES_AT_KEY)
+    clearLegacyLocalSession()
   }
 
   async function signIn(command: LoginCommand) {

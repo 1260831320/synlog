@@ -1,74 +1,73 @@
-# Synlog User Manual
+# Synlog 用户手册
 
-## 1. What This System Currently Provides
+## 1. 当前系统提供什么
 
-Synlog currently provides:
+当前版本已经提供：
 
-- a login page
-- an inventory ledger entry
-- an Excel import task entry
-- a manual button on the login page
+- 登录页
+- 库存台账入口
+- Excel 导入任务入口
+- 登录页上的使用手册按钮
 
-## 2. Login
+## 2. 登录
 
-The current frontend uses mock data so the UI flow can be completed before the real authentication service is enabled.
+当前前端先使用 Mock 数据完成登录流程，这样在真实认证服务接入前，界面流程就可以先跑通。
 
-Demo account:
+演示账号：
 
-- username: `demo.admin`
-- password: `toolbox`
+- 用户名：`demo.admin`
+- 密码：`toolbox`
 
-Login steps:
+登录步骤：
 
-1. Open the login page
-2. Enter the account and password
-3. Click `Enter Console`
-4. The page redirects to the main console after sign-in
+1. 打开登录页
+2. 输入账号和密码
+3. 点击“进入控制台”
+4. 登录成功后，页面会跳转到主控制台
 
-## 3. Manual Button
+## 3. 使用手册按钮
 
-The login page includes a `使用手册` button.
+登录页提供“使用手册”按钮。
 
-Current behavior:
+当前行为：
 
-- it calls the manual API
-- the API returns the current manual content
-- the manual is displayed in a dialog
+- 按钮会调用手册 API
+- API 返回当前手册内容
+- 手册内容会在弹窗中展示
 
-Future behavior:
+后续规划：
 
-- the manual source can move to OSS
-- the same button entry remains unchanged
-- the backend can switch from inline content to OSS URL metadata
+- 手册内容来源可以切换到 OSS
+- 前端按钮入口保持不变
+- 后端可以从内联内容切换为 OSS URL 或相关元数据
 
-## 4. Main Entries After Login
+## 4. 登录后的主要入口
 
-After login, the current console includes:
+当前控制台包含以下入口：
 
-- Inventory Ledger
-- Import Tasks
+- 库存台账
+- 导入任务
 
-## 5. Sign Out
+## 5. 退出登录
 
-Use the `Sign out` action in the shell header to clear the current login session.
+点击头部区域的“退出登录”即可清除当前登录会话。
 
-## 6. Current Limitations
+## 6. 当前限制
 
-- login is still mock-based
-- manual content is currently returned inline by the API
-- the full permission model is still placeholder-only
+- 登录仍然基于 Mock
+- 手册内容当前由 API 以内联方式返回
+- 完整权限模型仍然是预留状态
 
-## 7. Frequently Asked Questions
+## 7. 常见问题
 
-### Why can I use a demo account directly?
+### 为什么现在可以直接使用演示账号？
 
-Because the current stage is focused on UI flow, API contract stability, and frontend/backend integration setup.
+因为当前阶段重点是界面流程、API 合同稳定性，以及前后端联调准备。
 
-### Where will the manual content live later?
+### 手册内容以后会放在哪里？
 
-The plan is to serve it from OSS, with the backend returning document metadata or a document URL.
+当前计划是放在 OSS 上，由后端返回文档元数据或文档 URL。
 
-### Where is the token stored?
+### Token 现在存在哪里？
 
-The frontend stores the current token locally, and the backend already reserves a server-side token store abstraction
-that can switch to Redis.
+前端当前在会话级存储中保留 Token；后端已经预留了可切换到 Redis 的服务端 Token 存储抽象。

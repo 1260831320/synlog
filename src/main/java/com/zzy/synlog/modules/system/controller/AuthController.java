@@ -32,7 +32,7 @@ public class AuthController {
     @PostMapping("/logout")
     public ApiResponse<Void> logout(HttpServletRequest request) {
         authApplicationService.logout(resolveBearerToken(request));
-        return ApiResponse.success("logout success", (Void) null);
+        return ApiResponse.success("退出成功", (Void) null);
     }
 
     @GetMapping("/session")

@@ -56,7 +56,7 @@ class AuthControllerTests {
         mockMvc.perform(get("/api/system/manual/current"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
-                .andExpect(jsonPath("$.data.title").value("Synlog User Manual"))
+                .andExpect(jsonPath("$.data.title").value("Synlog 使用手册"))
                 .andExpect(jsonPath("$.data.sourceType").value("INLINE"));
     }
 }

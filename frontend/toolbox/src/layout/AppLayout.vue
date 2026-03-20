@@ -2,131 +2,83 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { portalLinks, workspaceEntries } from '@/modules/system/toolbox'
 import { useAuthStore } from '@/stores/auth'
-
-interface NavItem {
-  path: string
-  title: string
-  caption: string
-  summary: string
-}
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
-const navItems: NavItem[] = [
-  {
-    path: '/inventory',
-    title: 'Inventory Ledger',
-    caption: 'Ledger',
-    summary: 'Track inbound, outbound, and adjustment records in one operational ledger view.',
-  },
-  {
-    path: '/import-tasks',
-    title: 'Import Tasks',
-    caption: 'Pipeline',
-    summary: 'Follow upload, parsing, validation, and persistence in one continuous import workflow.',
-  },
-]
-
-const currentItem = computed(() => {
-  return navItems.find((item) => route.path.startsWith(item.path)) ?? navItems[0]
-})
-
-const environmentLabel = computed(() => {
-  return import.meta.env.VITE_USE_MOCK !== 'false' ? 'Mock Contract' : 'Live API'
-})
-
+const currentPageTitle = computed(() => String(route.meta.title ?? '工作台'))
 const sessionLabel = computed(() => {
   if (!authStore.expiresAt) {
-    return 'Pending session'
+    return '当前会话'
   }
 
-  return new Intl.DateTimeFormat('en-CA', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+  return new Intl.DateTimeFormat('zh-CN', {
+    dateStyle: 'short',
+    timeStyle: 'short',
     hour12: false,
   }).format(new Date(authStore.expiresAt))
 })
 
 async function handleLogout() {
   await authStore.signOut()
-  await router.replace('/login')
+  await router.replace('/')
 }
 </script>
 
 <template>
-  <div class="app-shell">
-    <header class="app-chrome glass-panel" v-reveal>
-      <RouterLink class="app-brand" to="/inventory">
-        <span class="app-brand__mark">SL</span>
-        <span class="app-brand__text">
-          <strong>Synlog</strong>
-          <small>System Console</small>
-        </span>
-      </RouterLink>
+  <div class="workspace-shell">
+    <header class="workspace-shell__header surface-panel">
+      <div class="workspace-shell__brand">
+        <RouterLink to="/" class="workspace-brand">
+          <span class="workspace-brand__mark">TB</span>
+          <span>
+            <strong>ToolBox</strong>
+            <small>企业后台工具箱</small>
+          </span>
+        </RouterLink>
 
-      <nav class="app-chrome__nav">
+        <div class="workspace-shell__caption">
+          <span class="page-kicker">当前页面</span>
+          <strong>{{ currentPageTitle }}</strong>
+        </div>
+      </div>
+
+      <nav class="workspace-shell__nav">
         <RouterLink
-          v-for="item in navItems"
-          :key="item.path"
+          v-for="item in workspaceEntries"
+          :key="item.id"
           :to="item.path"
-          class="app-nav-pill"
+          class="workspace-nav-link"
         >
-          <span>{{ item.title }}</span>
-          <small>{{ item.caption }}</small>
+          {{ item.title }}
         </RouterLink>
       </nav>
 
-      <div class="app-chrome__actions">
-        <span class="status-note">
-          <span class="status-note__dot"></span>
-          {{ environmentLabel }}
-        </span>
+      <div class="workspace-shell__actions">
+        <RouterLink v-for="item in portalLinks" :key="item.path" :to="item.path" class="workspace-link">
+          {{ item.title }}
+        </RouterLink>
 
-        <div class="profile-pill">
-          <strong>{{ authStore.user?.name ?? 'Not signed in' }}</strong>
-          <span>{{ authStore.user?.roleName ?? 'Guest' }}</span>
+        <div class="workspace-user">
+          <strong>{{ authStore.user?.name ?? '当前用户' }}</strong>
+          <span>{{ authStore.user?.roleName ?? '已登录' }} · {{ sessionLabel }}</span>
         </div>
 
-        <el-button @click="handleLogout">Sign out</el-button>
+        <el-button @click="handleLogout">退出登录</el-button>
       </div>
     </header>
 
-    <section class="scene-band glass-panel" v-reveal="80">
-      <div>
-        <span class="eyebrow">Synlog Console</span>
-        <h1 class="scene-band__title">{{ currentItem.title }}</h1>
-        <p class="scene-band__description">{{ currentItem.summary }}</p>
-      </div>
-
-      <div class="scene-band__meta">
-        <div class="scene-stat">
-          <span>Environment</span>
-          <strong>{{ environmentLabel }}</strong>
-        </div>
-        <div class="scene-stat">
-          <span>Session</span>
-          <strong>{{ sessionLabel }}</strong>
-        </div>
-      </div>
-    </section>
-
-    <main class="app-shell__main">
-      <RouterView v-slot="{ Component, route: currentRoute }">
-        <Transition name="view-stage" mode="out-in">
-          <component :is="Component" :key="currentRoute.fullPath" />
-        </Transition>
-      </RouterView>
+    <main class="workspace-shell__main">
+      <RouterView />
     </main>
   </div>
 </template>
 
 <style scoped>
-.app-shell {
+.workspace-shell {
   display: grid;
   gap: 20px;
   width: var(--page-width);
@@ -135,7 +87,7 @@ async function handleLogout() {
   margin: 0 auto;
 }
 
-.app-chrome {
+.workspace-shell__header {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
@@ -143,220 +95,131 @@ async function handleLogout() {
   padding: 18px 22px;
 }
 
-.app-brand {
+.workspace-shell__brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.workspace-brand {
   display: inline-flex;
   align-items: center;
   gap: 14px;
 }
 
-.app-brand__mark {
+.workspace-brand__mark {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(168, 212, 255, 0.28), rgba(82, 128, 204, 0.18));
-  color: #f7fbff;
-  font-size: 13px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #2f7cf7, #165dcb);
+  color: #ffffff;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.14em;
 }
 
-.app-brand__text {
-  display: grid;
-}
-
-.app-brand__text strong {
+.workspace-brand strong {
+  display: block;
   font-size: 18px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
 }
 
-.app-brand__text small {
-  margin-top: 4px;
+.workspace-brand small,
+.workspace-shell__caption span,
+.workspace-user span {
   color: var(--text-tertiary);
   font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
-.app-chrome__nav {
+.workspace-shell__caption {
+  display: grid;
+  gap: 6px;
+}
+
+.workspace-shell__caption strong {
+  font-size: 14px;
+}
+
+.workspace-shell__nav,
+.workspace-shell__actions {
   display: flex;
-  justify-content: center;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.app-nav-pill {
+.workspace-shell__nav {
+  justify-content: center;
+}
+
+.workspace-shell__actions {
+  justify-content: flex-end;
+}
+
+.workspace-nav-link,
+.workspace-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  border: 1px solid transparent;
+  min-height: 38px;
+  padding: 0 14px;
   border-radius: 999px;
   color: var(--text-secondary);
   transition:
-    transform var(--transition-base),
     background-color var(--transition-base),
-    border-color var(--transition-base),
     color var(--transition-base);
 }
 
-.app-nav-pill span {
+.workspace-nav-link.router-link-active {
+  background: #ebf3ff;
+  color: var(--primary-strong);
   font-weight: 600;
 }
 
-.app-nav-pill small {
-  color: var(--text-tertiary);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.app-nav-pill:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.04);
+.workspace-link:hover,
+.workspace-nav-link:hover {
+  background: #f3f8ff;
   color: var(--text-primary);
 }
 
-.app-nav-pill.router-link-active {
-  border-color: rgba(166, 211, 255, 0.24);
-  background: rgba(141, 192, 255, 0.12);
-  color: #f7fbff;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.16);
-}
-
-.app-nav-pill.router-link-active small {
-  color: rgba(212, 231, 255, 0.86);
-}
-
-.app-chrome__actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.profile-pill {
+.workspace-user {
   display: grid;
   gap: 4px;
-  padding: 10px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  text-align: right;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #f6f9fe;
 }
 
-.profile-pill strong {
+.workspace-user strong {
   font-size: 14px;
-  font-weight: 600;
 }
 
-.profile-pill span {
-  color: var(--text-tertiary);
-  font-size: 12px;
-}
-
-.scene-band {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 24px 28px;
-}
-
-.scene-band__title {
-  margin: 18px 0 8px;
-  font-size: clamp(28px, 3vw, 42px);
-  font-weight: 650;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-}
-
-.scene-band__description {
-  max-width: 34em;
-  margin: 0;
-  color: var(--text-secondary);
-  line-height: 1.86;
-}
-
-.scene-band__meta {
-  display: grid;
-  gap: 12px;
-  min-width: 240px;
-}
-
-.scene-stat {
-  padding: 16px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.scene-stat span {
-  display: block;
-  color: var(--text-tertiary);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.scene-stat strong {
-  display: block;
-  margin-top: 10px;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.app-shell__main {
+.workspace-shell__main {
   width: var(--content-width);
   margin: 0 auto;
 }
 
-@media (max-width: 1180px) {
-  .app-chrome {
+@media (max-width: 1220px) {
+  .workspace-shell__header {
     grid-template-columns: 1fr;
-    justify-items: flex-start;
   }
 
-  .app-chrome__nav {
+  .workspace-shell__nav,
+  .workspace-shell__actions {
     justify-content: flex-start;
-  }
-
-  .app-chrome__actions {
-    justify-content: flex-start;
-  }
-
-  .scene-band {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .scene-band__meta {
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 720px) {
-  .app-shell {
-    gap: 16px;
+  .workspace-shell {
     padding-top: 14px;
   }
 
-  .app-chrome,
-  .scene-band {
-    padding: 18px;
+  .workspace-shell__brand {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
-  .scene-band__meta {
-    grid-template-columns: 1fr;
-  }
-
-  .app-shell__main {
+  .workspace-shell__main {
     width: 100%;
   }
 }

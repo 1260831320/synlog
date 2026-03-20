@@ -29,26 +29,11 @@ const statusOptions = [
 ]
 
 const pipelineStages = [
-  {
-    title: '上传',
-    description: '文件进入系统，先生成任务，而不是直接宣告完成。',
-  },
-  {
-    title: '解析',
-    description: '读取结构与内容，提前发现列定义或模板问题。',
-  },
-  {
-    title: '校验',
-    description: '检查重复、缺失和业务格式，让入库前的问题被看见。',
-  },
-  {
-    title: '入库',
-    description: '只有通过校验的数据才会进入正式业务表。',
-  },
-  {
-    title: '完成 / 失败',
-    description: '结果必须可追踪，失败原因也必须有明确落点。',
-  },
+  '上传文件',
+  '解析结构',
+  '校验规则',
+  '写入业务表',
+  '反馈结果',
 ]
 
 const focusedTask = computed(() => latestTask.value ?? tableData.value[0] ?? null)
@@ -59,28 +44,22 @@ const summaryCards = computed(() => {
   ).length
   const completedCount = tableData.value.filter((task) => task.status === 'completed').length
   const failedCount = tableData.value.filter((task) => task.status === 'failed').length
-  const reviewedRows = tableData.value.reduce((sum, task) => sum + task.successCount + task.failureCount, 0)
 
   return [
     {
-      label: '活跃任务',
+      label: '进行中任务',
       value: `${activeCount} 个`,
-      note: '上传后还在继续流转的任务数量。',
+      note: '上传后仍在流程中的任务数量。',
     },
     {
       label: '完成任务',
       value: `${completedCount} 个`,
-      note: '这一页中已经完成的任务。',
+      note: '已走完整个导入流程的任务。',
     },
     {
       label: '失败任务',
       value: `${failedCount} 个`,
-      note: '失败也必须被看见，而不是只弹一条提示。',
-    },
-    {
-      label: '已处理行数',
-      value: `${reviewedRows} 行`,
-      note: '把成功与失败都纳入同一条统计口径。',
+      note: '失败任务需要保留原因以便回看。',
     },
   ]
 })
@@ -116,7 +95,7 @@ async function handleUploadRequest(options: UploadRequestOptions) {
     const task = await createImportTask({ fileName: options.file.name })
     latestTask.value = task
     options.onSuccess?.(task)
-    ElMessage.success('文件已接入系统，导入任务已经创建。')
+    ElMessage.success('文件已上传，导入任务已创建。')
     await fetchList()
   } catch (error) {
     options.onError?.(error as never)
@@ -142,70 +121,36 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="page-stack import-task-page">
-    <section class="hero-panel glass-panel import-task-page__hero" v-reveal>
+  <div class="workspace-page">
+    <header class="page-header">
       <div>
-        <span class="eyebrow">Batch Pipeline</span>
-        <h1 class="hero-title">导入，不止上传。</h1>
-        <p class="hero-description">
-          让上传、解析、校验和入库留在同一条轨道里。动作克制，结果明确，失败原因也能被完整追踪。
+        <span class="page-kicker">业务模块</span>
+        <h1 class="page-title">导入任务</h1>
+        <p class="page-description">
+          上传文件只是任务开始。页面需要持续展示解析、校验、入库和结果反馈，而不是只给一条瞬时提示。
         </p>
-
-        <div class="hero-actions">
-          <span class="status-note">
-            <span class="status-note__dot"></span>
-            上传成功不等于导入完成
-          </span>
-          <el-button @click="fetchList">刷新队列</el-button>
-        </div>
       </div>
 
-      <div class="hero-aside">
-        <article class="hero-detail-card" v-reveal="120">
-          <span class="hero-detail-card__label">聚焦任务</span>
-          <span class="hero-detail-card__value">
-            {{ focusedTask?.taskNo ?? '等待新任务' }}
-          </span>
-          <span class="hero-detail-card__note">
-            {{ focusedTask ? focusedTask.fileName : '最新上传的任务会在这里停留。' }}
-          </span>
-        </article>
-
-        <article class="hero-detail-card" v-reveal="190">
-          <span class="hero-detail-card__label">当前状态</span>
-          <span class="hero-detail-card__value">
-            {{ focusedTask ? '持续追踪' : '待上传' }}
-          </span>
-          <span class="hero-detail-card__note">
-            {{ focusedTask ? '最新任务会与历史任务共享同一套可追踪结构。' : '先放入一个 Excel 文件，系统会创建任务。' }}
-          </span>
-        </article>
+      <div class="page-actions">
+        <el-button @click="fetchList">刷新</el-button>
       </div>
-    </section>
+    </header>
 
-    <section class="metric-grid">
-      <article
-        v-for="(item, index) in summaryCards"
-        :key="item.label"
-        class="metric-card glass-panel"
-        v-reveal="index * 70"
-      >
-        <span class="metric-card__label">{{ item.label }}</span>
-        <span class="metric-card__value">{{ item.value }}</span>
-        <span class="metric-card__note">{{ item.note }}</span>
+    <section class="summary-grid import-page__summary">
+      <article v-for="item in summaryCards" :key="item.label" class="summary-card surface-panel">
+        <span class="summary-card__label">{{ item.label }}</span>
+        <strong class="summary-card__value">{{ item.value }}</strong>
+        <p class="summary-card__note">{{ item.note }}</p>
       </article>
     </section>
 
-    <section class="import-task-page__stage-grid">
-      <div class="section-shell glass-panel import-task-page__upload" v-reveal>
-        <header class="section-header">
+    <section class="import-page__top">
+      <div class="section-shell surface-panel">
+        <header class="panel-header">
           <div>
-            <h2 class="section-title">放入文件</h2>
-            <p class="section-description">
-              先把文件送进系统，再让任务自己推进。入口简洁，结果区分明确。
-            </p>
+            <h2 class="panel-title">上传入口</h2>
+            <p class="panel-description">支持 `.xlsx` 和 `.xls`，上传后直接创建导入任务。</p>
           </div>
-          <div class="section-note">支持 `.xlsx` 与 `.xls`</div>
         </header>
 
         <el-upload
@@ -215,111 +160,80 @@ onMounted(() => {
           :disabled="uploading"
           accept=".xlsx,.xls"
         >
-          <div class="upload-zone">
-            <span class="upload-zone__eyebrow">Excel Upload</span>
-            <h3 class="upload-zone__title">
-              {{ uploading ? '正在创建任务…' : '把文件拖进来，或点按上传。' }}
-            </h3>
-            <p class="upload-zone__description">
-              上传之后会立即生成任务，但不会把这一步当作最终结果。解析、校验和入库会继续推进。
-            </p>
+          <div class="import-page__upload">
+            <strong>{{ uploading ? '正在创建导入任务...' : '拖拽文件到这里，或点击上传' }}</strong>
+            <p>上传成功不等于导入完成，系统会继续执行解析、校验和入库。</p>
           </div>
         </el-upload>
       </div>
 
-      <div class="section-shell glass-panel" v-reveal="100">
-        <header class="section-header">
+      <div class="section-shell surface-panel">
+        <header class="panel-header">
           <div>
-            <h2 class="section-title">任务轨道</h2>
-            <p class="section-description">
-              把导入流程拆成更容易理解的阶段，让每一步都能单独被解释，也能连成完整叙事。
-            </p>
+            <h2 class="panel-title">流程阶段</h2>
+            <p class="panel-description">导入结果必须可追踪，每个阶段都应可解释。</p>
           </div>
         </header>
 
-        <ol class="pipeline-list">
-          <li
-            v-for="(stage, index) in pipelineStages"
-            :key="stage.title"
-            class="pipeline-step"
-            v-reveal="120 + index * 50"
-          >
-            <span class="pipeline-step__index">{{ String(index + 1).padStart(2, '0') }}</span>
-            <div>
-              <h3 class="pipeline-step__title">{{ stage.title }}</h3>
-              <p class="pipeline-step__description">{{ stage.description }}</p>
-            </div>
-          </li>
+        <ol class="import-page__pipeline">
+          <li v-for="item in pipelineStages" :key="item">{{ item }}</li>
         </ol>
       </div>
     </section>
 
-    <section class="section-shell glass-panel" v-reveal>
-      <header class="section-header">
+    <section class="section-shell surface-panel">
+      <header class="panel-header">
         <div>
-          <h2 class="section-title">任务焦点</h2>
-          <p class="section-description">
-            最近一次任务不应该只是短暂的提示，而应该有稳定、可回看的结果面板。
-          </p>
+          <h2 class="panel-title">当前关注任务</h2>
+          <p class="panel-description">最近任务或当前上传任务会优先显示在这里。</p>
         </div>
       </header>
 
-      <el-collapse-transition>
-        <div v-if="focusedTask" class="detail-grid">
-          <div class="detail-tile">
-            <span class="detail-tile__label">任务编号</span>
-            <span class="detail-tile__value">{{ focusedTask.taskNo }}</span>
-            <span class="detail-tile__note">{{ focusedTask.fileName }}</span>
-          </div>
+      <div v-if="focusedTask" class="summary-grid import-page__focus-grid">
+        <article class="summary-card">
+          <span class="summary-card__label">任务编号</span>
+          <strong class="summary-card__value">{{ focusedTask.taskNo }}</strong>
+          <p class="summary-card__note">{{ focusedTask.fileName }}</p>
+        </article>
+        <article class="summary-card">
+          <span class="summary-card__label">当前状态</span>
+          <strong class="summary-card__value">
+            <StatusTag :value="focusedTask.status" :options="statusOptions" />
+          </strong>
+          <p class="summary-card__note">操作人：{{ focusedTask.operatorName }}</p>
+        </article>
+        <article class="summary-card">
+          <span class="summary-card__label">处理结果</span>
+          <strong class="summary-card__value">
+            {{ focusedTask.successCount }} / {{ focusedTask.failureCount }}
+          </strong>
+          <p class="summary-card__note">
+            成功 {{ focusedTask.successCount }} 行，失败 {{ focusedTask.failureCount }} 行
+          </p>
+        </article>
+      </div>
 
-          <div class="detail-tile">
-            <span class="detail-tile__label">当前状态</span>
-            <span class="detail-tile__value">
-              <StatusTag :value="focusedTask.status" :options="statusOptions" />
-            </span>
-            <span class="detail-tile__note">
-              创建于 {{ focusedTask.createdAt }}，操作人 {{ focusedTask.operatorName }}
-            </span>
-          </div>
-
-          <div class="detail-tile">
-            <span class="detail-tile__label">处理结果</span>
-            <span class="detail-tile__value">
-              {{ focusedTask.successCount }} / {{ focusedTask.failureCount }}
-            </span>
-            <span class="detail-tile__note">
-              成功 {{ focusedTask.successCount }} 行，失败 {{ focusedTask.failureCount }} 行
-            </span>
-          </div>
-        </div>
-      </el-collapse-transition>
-
-      <div v-if="focusedTask?.failureReason" class="import-task-page__failure">
+      <div v-if="focusedTask?.failureReason" class="import-page__error">
         {{ focusedTask.failureReason }}
       </div>
 
-      <div v-if="!focusedTask" class="empty-state">
-        最近一次上传会显示在这里，便于继续追踪。
-      </div>
+      <div v-if="!focusedTask" class="empty-state">最近上传的任务会显示在这里。</div>
     </section>
 
-    <section class="section-shell glass-panel" v-reveal>
-      <header class="section-header">
+    <section class="section-shell surface-panel">
+      <header class="panel-header">
         <div>
-          <h2 class="section-title">历史任务</h2>
-          <p class="section-description">
-            在同一块面板里完成筛选、查看和分页。列表不仅承载历史，也承载追踪入口。
-          </p>
+          <h2 class="panel-title">历史任务</h2>
+          <p class="panel-description">支持按任务编号、文件名和状态查询历史任务。</p>
         </div>
-        <div class="section-note">共 {{ total }} 个任务</div>
       </header>
 
       <el-form label-position="top" @submit.prevent="handleSearch">
-        <div class="filter-grid import-task-page__filter-grid">
-          <el-form-item label="关键词">
+        <div class="filter-grid import-page__filters">
+          <el-form-item label="关键字">
             <el-input
               v-model="query.keyword"
-              placeholder="任务编号或文件名"
+              placeholder="搜索任务编号或文件名"
               clearable
             />
           </el-form-item>
@@ -336,13 +250,11 @@ onMounted(() => {
           </el-form-item>
         </div>
 
-        <div class="import-task-page__section-footer">
-          <p class="page-caption">
-            失败原因、操作人和结果行数都留在同一视图里，减少来回切换。
-          </p>
+        <div class="table-footer import-page__footer">
+          <p class="page-caption">失败原因、操作人和统计结果在同一张列表里统一展示。</p>
           <div class="panel-actions">
-            <el-button @click="handleReset">重置条件</el-button>
-            <el-button type="primary" @click="handleSearch">开始查询</el-button>
+            <el-button @click="handleReset">重置</el-button>
+            <el-button type="primary" @click="handleSearch">查询</el-button>
           </div>
         </div>
       </el-form>
@@ -357,13 +269,13 @@ onMounted(() => {
         >
           <el-table-column prop="taskNo" label="任务编号" min-width="170" />
           <el-table-column prop="fileName" label="文件名" min-width="240" />
-          <el-table-column label="状态" min-width="140">
+          <el-table-column label="状态" min-width="120">
             <template #default="{ row }">
               <StatusTag :value="row.status" :options="statusOptions" />
             </template>
           </el-table-column>
-          <el-table-column prop="successCount" label="成功行数" min-width="110" />
-          <el-table-column prop="failureCount" label="失败行数" min-width="110" />
+          <el-table-column prop="successCount" label="成功行数" min-width="100" />
+          <el-table-column prop="failureCount" label="失败行数" min-width="100" />
           <el-table-column prop="operatorName" label="操作人" min-width="120" />
           <el-table-column label="失败原因" min-width="240" show-overflow-tooltip>
             <template #default="{ row }">
@@ -374,9 +286,7 @@ onMounted(() => {
       </div>
 
       <div class="table-footer">
-        <p class="page-caption">
-          每个任务都可以继续挂接失败明细、日志和进一步的诊断视图。
-        </p>
+        <p class="page-caption">共 {{ total }} 个任务，后续可继续挂接明细和日志入口。</p>
         <el-pagination
           :current-page="query.pageNum"
           :page-size="query.pageSize"
@@ -393,48 +303,33 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.import-task-page__hero {
-  background:
-    radial-gradient(circle at top right, rgba(141, 192, 255, 0.18), transparent 26%),
-    radial-gradient(circle at 14% 78%, rgba(151, 255, 240, 0.08), transparent 24%),
-    linear-gradient(180deg, rgba(18, 23, 32, 0.9), rgba(8, 11, 17, 0.84));
+.import-page__summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.import-task-page__stage-grid {
+.import-page__top {
   display: grid;
   gap: 20px;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
 }
 
-.upload-zone {
+.import-page__upload {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   padding: 16px 8px;
 }
 
-.upload-zone__eyebrow {
-  color: var(--accent-strong);
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.import-page__upload strong {
+  font-size: 22px;
 }
 
-.upload-zone__title {
-  margin: 0;
-  font-size: clamp(28px, 4vw, 42px);
-  font-weight: 650;
-  line-height: 1.06;
-  letter-spacing: -0.04em;
-}
-
-.upload-zone__description {
-  max-width: 34em;
+.import-page__upload p {
   margin: 0;
   color: var(--text-secondary);
-  line-height: 1.86;
+  line-height: 1.8;
 }
 
-.pipeline-list {
+.import-page__pipeline {
   display: grid;
   gap: 14px;
   padding: 0;
@@ -442,83 +337,50 @@ onMounted(() => {
   list-style: none;
 }
 
-.pipeline-step {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 16px;
+.import-page__pipeline li {
   padding: 16px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.pipeline-step__index {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border: 1px solid rgba(166, 211, 255, 0.2);
+  border: 1px solid var(--line-soft);
   border-radius: 18px;
-  background: rgba(141, 192, 255, 0.12);
-  color: #dcecff;
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.12em;
+  background: #f8fbff;
+  font-weight: 600;
 }
 
-.pipeline-step__title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
+.import-page__focus-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.pipeline-step__description {
-  margin: 8px 0 0;
-  color: var(--text-secondary);
-  line-height: 1.82;
-}
-
-.import-task-page__failure {
+.import-page__focus-grid .summary-card {
   padding: 18px 20px;
-  border: 1px solid rgba(255, 156, 171, 0.16);
-  border-radius: 24px;
-  background: rgba(255, 156, 171, 0.1);
-  color: #ffd3db;
-  line-height: 1.82;
+  border-radius: 18px;
+  background: #f8fbff;
 }
 
-.import-task-page__filter-grid {
+.import-page__error {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(208, 76, 95, 0.08);
+  color: #b23548;
+  line-height: 1.75;
+}
+
+.import-page__filters {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.import-task-page__section-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 22px;
-}
-
-@media (max-width: 1180px) {
-  .import-task-page__stage-grid {
-    grid-template-columns: 1fr;
-  }
+.import-page__footer {
+  margin-top: 20px;
 }
 
 @media (max-width: 1024px) {
-  .import-task-page__section-footer {
-    align-items: flex-start;
-    flex-direction: column;
+  .import-page__top {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 720px) {
-  .pipeline-step {
-    grid-template-columns: 1fr;
-  }
-
-  .import-task-page__filter-grid {
+  .import-page__summary,
+  .import-page__focus-grid,
+  .import-page__filters {
     grid-template-columns: 1fr;
   }
 }

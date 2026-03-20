@@ -1,16 +1,41 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 
+import { getDefaultWorkspacePath } from '@/modules/system/toolbox'
 import { pinia } from '@/stores'
 import { useAuthStore } from '@/stores/auth'
 
 const routes: RouteRecordRaw[] = [
   {
+    path: '/',
+    name: 'home',
+    component: () => import('@/modules/system/views/HomeView.vue'),
+    meta: {
+      title: '首页',
+    },
+  },
+  {
+    path: '/intro',
+    name: 'intro',
+    component: () => import('@/modules/system/views/LandingView.vue'),
+    meta: {
+      title: '介绍页',
+    },
+  },
+  {
+    path: '/manual',
+    name: 'manual',
+    component: () => import('@/modules/system/views/ManualView.vue'),
+    meta: {
+      title: '使用手册',
+    },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/modules/system/views/LoginView.vue'),
     meta: {
-      title: 'Login',
+      title: '登录',
     },
   },
   {
@@ -18,15 +43,15 @@ const routes: RouteRecordRaw[] = [
     name: 'forbidden',
     component: () => import('@/modules/system/views/ForbiddenView.vue'),
     meta: {
-      title: 'Forbidden',
+      title: '无权限',
     },
   },
   {
-    path: '/',
+    path: '/workspace',
     component: () => import('@/layout/AppLayout.vue'),
-    redirect: '/inventory',
+    redirect: getDefaultWorkspacePath(),
     meta: {
-      title: 'Synlog',
+      title: '工作台',
       requiresAuth: true,
     },
     children: [
@@ -35,7 +60,7 @@ const routes: RouteRecordRaw[] = [
         name: 'inventory',
         component: () => import('@/modules/inventory/views/InventoryListView.vue'),
         meta: {
-          title: 'Inventory Ledger',
+          title: '库存台账',
           requiresAuth: true,
         },
       },
@@ -44,7 +69,16 @@ const routes: RouteRecordRaw[] = [
         name: 'import-tasks',
         component: () => import('@/modules/import-task/views/ImportTaskView.vue'),
         meta: {
-          title: 'Import Tasks',
+          title: '导入任务',
+          requiresAuth: true,
+        },
+      },
+      {
+        path: 'document-center',
+        name: 'document-center',
+        component: () => import('@/modules/system/views/ToolPlaceholderView.vue'),
+        meta: {
+          title: '文档工具',
           requiresAuth: true,
         },
       },
@@ -52,7 +86,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/inventory',
+    redirect: '/',
   },
 ]
 
@@ -83,15 +117,12 @@ router.beforeEach((to) => {
     }
   }
 
-  if (to.path === '/login' && authStore.isAuthenticated) {
-    return '/inventory'
-  }
-
   return true
 })
 
 router.afterEach((to) => {
-  document.title = `${String(to.meta.title)} | Synlog`
+  const title = typeof to.meta.title === 'string' ? to.meta.title : 'ToolBox'
+  document.title = `${title} | Synlog`
 })
 
 export default router

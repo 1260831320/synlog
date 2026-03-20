@@ -38,3 +38,5 @@ This repository now contains:
 
 - 2026-03-19: Added Spring Boot auth/manual backend scaffold, pluggable token store structure for Spring Security + Redis, login-page manual entry, and initial docs under `docs`.
 - 2026-03-19: Rebuilt `frontend/toolbox` into a narrative, product-grade dark UI shell with refreshed route/layout structure, immersive login, motion/reveal system, and redesigned inventory/import task views.
+- 2026-03-19: 将面向用户的界面文案、API 提示和项目文档统一调整为中文，并保留 Spring Security、Redis、Mock、API、Token、OSS 等专业术语。
+- 2026-03-20: Reworked `frontend/toolbox` into a blue-white enterprise toolbox portal with public home/intro/manual routes, a simplified login screen, protected `/workspace/*` business routes, and restrained backend-style inventory/import pages.

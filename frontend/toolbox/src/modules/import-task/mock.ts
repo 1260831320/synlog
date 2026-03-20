@@ -13,14 +13,17 @@ let importTasks: ImportTask[] = Array.from({ length: 10 }, (_, index) => {
   return {
     id,
     taskNo: `IMP-202603-${String(id).padStart(3, '0')}`,
-    fileName: `inventory-history-${id}.xlsx`,
+    fileName: `库存台账-${id}.xlsx`,
     status,
     createdAt: `2026-03-${String(index + 6).padStart(2, '0')} 10:2${index % 6}`,
-    finishedAt: status === 'completed' || status === 'failed' ? `2026-03-${String(index + 6).padStart(2, '0')} 10:4${index % 6}` : null,
+    finishedAt:
+      status === 'completed' || status === 'failed'
+        ? `2026-03-${String(index + 6).padStart(2, '0')} 10:4${index % 6}`
+        : null,
     successCount: status === 'failed' ? 72 : 120 + index,
     failureCount: status === 'failed' ? 8 : index % 4,
-    operatorName: ['周楠', '陈溪', '高杰'][index % 3],
-    failureReason: status === 'failed' ? '存在重复批次号，部分数据未入库' : undefined,
+    operatorName: ['周琳', '陈涵', '高杰'][index % 3],
+    failureReason: status === 'failed' ? '存在重复批次号，部分数据未入库。' : undefined,
   }
 })
 
@@ -35,7 +38,8 @@ export async function handleImportTaskMockRequest(
     const keyword = query.keyword?.trim().toLowerCase() ?? ''
     const status = query.status ?? ''
     const filtered = importTasks.filter((task) => {
-      const matchesKeyword = !keyword || task.taskNo.toLowerCase().includes(keyword) || task.fileName.toLowerCase().includes(keyword)
+      const matchesKeyword =
+        !keyword || task.taskNo.toLowerCase().includes(keyword) || task.fileName.toLowerCase().includes(keyword)
       const matchesStatus = !status || task.status === status
 
       return matchesKeyword && matchesStatus
@@ -53,7 +57,7 @@ export async function handleImportTaskMockRequest(
       taskNo: `IMP-202603-${String(nextId).padStart(3, '0')}`,
       fileName: command.fileName,
       status: nextId % 2 === 0 ? 'parsing' : 'validated',
-      createdAt: '2026-03-16 14:35',
+      createdAt: '2026-03-20 14:35',
       finishedAt: null,
       successCount: 0,
       failureCount: 0,

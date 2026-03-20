@@ -1,31 +1,31 @@
-# Auth and Manual API Contract
+# 认证与手册 API 合同
 
-## 1. Unified Response Shape
+## 1. 统一响应结构
 
-All APIs return:
+所有 API 都返回：
 
 ```json
 {
   "code": 0,
-  "message": "success",
+  "message": "成功",
   "data": {}
 }
 ```
 
-Rules:
+规则如下：
 
-- `code = 0` means success
-- non-zero codes mean failure
-- `message` is the displayable message
-- `data` is the business payload
+- `code = 0` 表示成功
+- 非 0 表示失败
+- `message` 为可直接展示的提示信息
+- `data` 为业务数据载荷
 
-## 2. Authentication APIs
+## 2. 认证 API
 
 ### POST `/api/auth/login`
 
-Purpose: sign in with username and password.
+用途：使用用户名和密码登录。
 
-Request:
+请求：
 
 ```json
 {
@@ -34,12 +34,12 @@ Request:
 }
 ```
 
-Response:
+响应：
 
 ```json
 {
   "code": 0,
-  "message": "success",
+  "message": "成功",
   "data": {
     "token": "syn_xxx",
     "tokenType": "Bearer",
@@ -47,8 +47,8 @@ Response:
     "user": {
       "id": 1,
       "username": "demo.admin",
-      "name": "System Admin",
-      "roleName": "Platform Admin"
+      "name": "系统管理员",
+      "roleName": "平台管理员"
     }
   }
 }
@@ -56,9 +56,9 @@ Response:
 
 ### POST `/api/auth/logout`
 
-Purpose: invalidate the current token.
+用途：使当前 Token 失效。
 
-Header:
+请求头：
 
 ```text
 Authorization: Bearer <token>
@@ -66,48 +66,48 @@ Authorization: Bearer <token>
 
 ### GET `/api/auth/session`
 
-Purpose: fetch the current authenticated session.
+用途：获取当前已认证会话。
 
-Header:
+请求头：
 
 ```text
 Authorization: Bearer <token>
 ```
 
-## 3. Manual API
+## 3. 手册 API
 
 ### GET `/api/system/manual/current`
 
-Purpose: fetch the current manual content used by the login-page manual button.
+用途：获取登录页“使用手册”按钮展示的当前手册内容。
 
-Response fields:
+响应字段：
 
 - `title`
 - `version`
 - `summary`
-- `sourceType`: `INLINE` or `OSS_URL`
-- `contentType`: `TEXT` or `MARKDOWN`
+- `sourceType`：`INLINE` 或 `OSS_URL`
+- `contentType`：`TEXT` 或 `MARKDOWN`
 - `content`
 - `ossUrl`
 - `lastUpdatedAt`
 
-## 4. Current Implementation Notes
+## 4. 当前实现说明
 
-- frontend uses mock mode by default
-- frontend paths match backend API paths
-- backend already exposes auth and manual endpoints
-- token storage defaults to memory and can later switch to Redis
+- 前端默认使用 Mock 模式
+- 前端请求路径与后端 API 路径已经对齐
+- 后端已经暴露认证与手册接口
+- Token 存储当前默认使用内存，后续可以切换到 Redis
 
-## 5. Planned Evolution
+## 5. 后续演进
 
-### Authentication
+### 认证
 
-- connect to a real user store
-- move sign-in to a real Spring Security authentication flow
-- store tokens in Redis for expiration and invalidation
+- 接入真实用户存储
+- 将登录切换到正式的 Spring Security 认证流程
+- 使用 Redis 管理 Token 过期与失效
 
-### Manual Delivery
+### 手册下发
 
-- move manual content to OSS
-- keep the same frontend button entry
-- let the backend return OSS metadata or URL
+- 将手册内容迁移到 OSS
+- 保持前端按钮入口不变
+- 由后端返回 OSS 元数据或 URL
