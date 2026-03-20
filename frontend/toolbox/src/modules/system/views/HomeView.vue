@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
+import PortalTopBar from '@/modules/system/components/PortalTopBar.vue'
 import ToolEntryCard from '@/modules/system/components/ToolEntryCard.vue'
 import { getDefaultWorkspacePath, homeHighlights, workspaceEntries } from '@/modules/system/toolbox'
 import type { ToolboxEntry } from '@/modules/system/toolbox'
@@ -34,18 +35,6 @@ function openEntry(entry: ToolboxEntry) {
   router.push(entry.path)
 }
 
-function openLogin() {
-  router.push('/login')
-}
-
-function openManual() {
-  router.push('/manual')
-}
-
-function openIntro() {
-  router.push('/intro')
-}
-
 function openWorkspace() {
   router.push(getDefaultWorkspacePath())
 }
@@ -53,36 +42,22 @@ function openWorkspace() {
 
 <template>
   <div class="portal-page">
+    <PortalTopBar />
+
     <section class="portal-hero surface-panel">
-      <header class="portal-hero__top">
-        <RouterLink class="portal-brand" to="/">
-          <span class="portal-brand__mark">TB</span>
-          <span>
-            <strong>ToolBox</strong>
-            <small>企业内部工具平台</small>
-          </span>
-        </RouterLink>
-
-        <div class="portal-hero__actions">
-          <el-button @click="openIntro">介绍页</el-button>
-          <el-button @click="openManual">使用手册</el-button>
-          <el-button type="primary" @click="openLogin">登录</el-button>
-        </div>
-      </header>
-
       <div class="portal-hero__body">
         <div class="portal-hero__intro">
           <span class="page-kicker">蓝白科技风工作入口</span>
-          <h1>把常用工具放在首页首屏，登录后即可直接执行任务。</h1>
+          <h1>把常用工具固定在可见区域，登录后直接执行任务。</h1>
           <p>
-            首页面向企业内部使用场景设计，重点是快速找到入口、理解当前能力边界，并在登录后直接进入业务模块。
+            首页首屏保留登录、手册和核心业务入口。进入工作台后，业务模块留在左侧，公共页面入口留在顶部，减少来回寻找按钮的额外操作。
           </p>
 
           <div class="portal-hero__cta">
-            <el-button type="primary" @click="authStore.isAuthenticated ? openWorkspace() : openLogin()">
+            <el-button type="primary" @click="authStore.isAuthenticated ? openWorkspace() : router.push('/login')">
               {{ authStore.isAuthenticated ? '进入工作台' : '立即登录' }}
             </el-button>
-            <el-button @click="openManual">查看手册</el-button>
+            <el-button @click="router.push('/manual')">查看手册</el-button>
           </div>
 
           <div class="portal-status">
@@ -92,7 +67,7 @@ function openWorkspace() {
             </div>
             <div class="portal-status__item">
               <span>入口策略</span>
-              <strong>未登录访问业务入口时跳转到登录页</strong>
+              <strong>业务入口未登录时统一跳转到登录页</strong>
             </div>
           </div>
         </div>
@@ -134,62 +109,17 @@ function openWorkspace() {
   gap: 24px;
   width: var(--page-width);
   min-height: 100vh;
-  padding: 24px 0 40px;
+  padding: 16px 0 40px;
   margin: 0 auto;
 }
 
 .portal-hero {
   display: grid;
-  gap: 32px;
-  min-height: calc(100vh - 64px);
+  min-height: calc(100vh - 120px);
   padding: clamp(24px, 4vw, 36px);
   background:
     linear-gradient(135deg, rgba(227, 239, 255, 0.88), rgba(255, 255, 255, 0.98)),
     linear-gradient(180deg, #ffffff, #f3f8ff);
-}
-
-.portal-hero__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.portal-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.portal-brand__mark {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #2f7cf7, #165dcb);
-  color: #ffffff;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.portal-brand strong {
-  display: block;
-  font-size: 20px;
-}
-
-.portal-brand small {
-  display: block;
-  margin-top: 4px;
-  color: var(--text-tertiary);
-  font-size: 13px;
-}
-
-.portal-hero__actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 
 .portal-hero__body {
@@ -213,7 +143,7 @@ function openWorkspace() {
 }
 
 .portal-hero__intro p {
-  max-width: 38rem;
+  max-width: 40rem;
   margin: 0;
   color: var(--text-secondary);
   font-size: 16px;
@@ -229,7 +159,7 @@ function openWorkspace() {
 .portal-status {
   display: grid;
   gap: 14px;
-  max-width: 38rem;
+  max-width: 40rem;
   margin-top: 8px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -297,7 +227,7 @@ function openWorkspace() {
 
 @media (max-width: 720px) {
   .portal-page {
-    padding-top: 16px;
+    padding-top: 12px;
   }
 
   .portal-status,
@@ -305,12 +235,10 @@ function openWorkspace() {
     grid-template-columns: 1fr;
   }
 
-  .portal-hero__actions,
   .portal-hero__cta {
     width: 100%;
   }
 
-  .portal-hero__actions :deep(.el-button),
   .portal-hero__cta :deep(.el-button) {
     flex: 1 1 100%;
   }
