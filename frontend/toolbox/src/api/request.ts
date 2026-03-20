@@ -53,14 +53,14 @@ function resolveErrorMessage(error: unknown) {
 
   if (axios.isAxiosError(error)) {
     const responseMessage = (error.response?.data as ApiResponse<unknown> | undefined)?.message
-    return responseMessage ?? error.message ?? 'Request failed'
+    return responseMessage ?? error.message ?? '请求失败'
   }
 
   if (error instanceof Error) {
     return error.message
   }
 
-  return 'Request failed'
+  return '请求失败'
 }
 
 export async function request<T>(options: RequestOptions) {

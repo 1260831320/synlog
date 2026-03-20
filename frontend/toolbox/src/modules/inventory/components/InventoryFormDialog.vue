@@ -61,15 +61,7 @@ function roundMoney(value: number) {
 const inboundEstimate = computed(() => roundMoney(form.inboundQuantity * form.inboundUnitPrice))
 const outboundEstimate = computed(() => roundMoney(form.outboundQuantity * form.outboundUnitPrice))
 const estimatedDiff = computed(() => roundMoney(form.outboundAmount - form.inboundAmount))
-const inboundNeedCheck = computed(() => form.inboundAmount !== inboundEstimate.value)
-const outboundNeedCheck = computed(() => form.outboundAmount !== outboundEstimate.value)
-const diffNeedCheck = computed(() => form.priceDiff !== estimatedDiff.value)
-const dialogTitle = computed(() => (form.id ? '编辑流转记录' : '新建流转记录'))
-const dialogDescription = computed(() => {
-  return form.id
-    ? '继续补齐金额、备注与差价校核，让这条记录保持完整。'
-    : '把入库侧、出库侧和差价在同一个弹层里一次确认完成。'
-})
+const dialogTitle = computed(() => (form.id ? '编辑库存记录' : '新增库存记录'))
 
 function resetForm() {
   form.id = undefined
@@ -129,46 +121,36 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <el-dialog v-model="visible" width="min(1120px, 94vw)" destroy-on-close align-center>
+  <el-dialog v-model="visible" width="min(1080px, 94vw)" destroy-on-close align-center>
     <template #header>
       <div class="inventory-dialog__header">
         <div>
-          <span class="eyebrow">Record Editor</span>
+          <span class="page-kicker">表单弹窗</span>
           <div class="inventory-dialog__title">{{ dialogTitle }}</div>
-          <p class="inventory-dialog__description">{{ dialogDescription }}</p>
-        </div>
-
-        <div class="inventory-dialog__flags">
-          <span v-if="inboundNeedCheck" class="inventory-dialog__flag">入库金额待核</span>
-          <span v-if="outboundNeedCheck" class="inventory-dialog__flag">出库金额待核</span>
-          <span v-if="diffNeedCheck" class="inventory-dialog__flag">差价需复核</span>
+          <p class="inventory-dialog__description">新增和编辑共用同一张弹窗表单，提交前先做基础校验。</p>
         </div>
       </div>
     </template>
 
-    <div class="detail-grid inventory-dialog__summary">
-      <article class="detail-tile">
-        <span class="detail-tile__label">入库估算</span>
-        <span class="detail-tile__value">¥ {{ inboundEstimate.toFixed(2) }}</span>
-        <span class="detail-tile__note">数量与单价自动推算出的参考金额。</span>
+    <div class="summary-grid inventory-dialog__summary">
+      <article class="summary-card">
+        <span class="summary-card__label">入库测算</span>
+        <strong class="summary-card__value">¥{{ inboundEstimate.toFixed(2) }}</strong>
       </article>
-      <article class="detail-tile">
-        <span class="detail-tile__label">出库估算</span>
-        <span class="detail-tile__value">¥ {{ outboundEstimate.toFixed(2) }}</span>
-        <span class="detail-tile__note">和实际金额对照，快速判断是否需要复核。</span>
+      <article class="summary-card">
+        <span class="summary-card__label">出库测算</span>
+        <strong class="summary-card__value">¥{{ outboundEstimate.toFixed(2) }}</strong>
       </article>
-      <article class="detail-tile">
-        <span class="detail-tile__label">估算差价</span>
-        <span class="detail-tile__value">¥ {{ estimatedDiff.toFixed(2) }}</span>
-        <span class="detail-tile__note">保持差价单独确认，不让异常被淹没。</span>
+      <article class="summary-card">
+        <span class="summary-card__label">差价测算</span>
+        <strong class="summary-card__value">¥{{ estimatedDiff.toFixed(2) }}</strong>
       </article>
     </div>
 
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
       <section class="inventory-dialog__section">
         <div class="inventory-dialog__section-head">
-          <h3>入库侧</h3>
-          <p>记录主体、数量与金额，保持来源清晰。</p>
+          <h3>入库信息</h3>
         </div>
 
         <div class="inventory-dialog__grid">
@@ -177,16 +159,16 @@ async function handleSubmit() {
               v-model="form.businessDate"
               type="date"
               value-format="YYYY-MM-DD"
-              placeholder="选择业务日期"
+              placeholder="请选择业务日期"
             />
           </el-form-item>
 
           <el-form-item label="入库单位" prop="inboundUnit">
-            <el-input v-model="form.inboundUnit" placeholder="例如：常州教育装备集采仓" />
+            <el-input v-model="form.inboundUnit" placeholder="请输入入库单位" />
           </el-form-item>
 
           <el-form-item label="入库名称" prop="inboundName">
-            <el-input v-model="form.inboundName" placeholder="例如：学生台式机" />
+            <el-input v-model="form.inboundName" placeholder="请输入入库名称" />
           </el-form-item>
 
           <el-form-item label="入库数量" prop="inboundQuantity">
@@ -217,17 +199,16 @@ async function handleSubmit() {
 
       <section class="inventory-dialog__section">
         <div class="inventory-dialog__section-head">
-          <h3>出库侧</h3>
-          <p>沿用同样的字段结构，减少对照时的认知切换。</p>
+          <h3>出库信息</h3>
         </div>
 
         <div class="inventory-dialog__grid">
           <el-form-item label="出库单位" prop="outboundUnit">
-            <el-input v-model="form.outboundUnit" placeholder="例如：博爱小学" />
+            <el-input v-model="form.outboundUnit" placeholder="请输入出库单位" />
           </el-form-item>
 
           <el-form-item label="出库名称" prop="outboundName">
-            <el-input v-model="form.outboundName" placeholder="例如：交换机" />
+            <el-input v-model="form.outboundName" placeholder="请输入出库名称" />
           </el-form-item>
 
           <el-form-item label="出库数量" prop="outboundQuantity">
@@ -258,8 +239,7 @@ async function handleSubmit() {
 
       <section class="inventory-dialog__section">
         <div class="inventory-dialog__section-head">
-          <h3>校核与备注</h3>
-          <p>差价单独确认，备注保留业务上下文。</p>
+          <h3>备注与差价</h3>
         </div>
 
         <div class="inventory-dialog__grid inventory-dialog__grid--final">
@@ -272,7 +252,7 @@ async function handleSubmit() {
               v-model="form.remark"
               type="textarea"
               :rows="4"
-              placeholder="补充异常原因、调拨背景或核对结论"
+              placeholder="填写异常说明或业务备注"
             />
           </el-form-item>
         </div>
@@ -291,78 +271,46 @@ async function handleSubmit() {
 </template>
 
 <style scoped>
-.inventory-dialog__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-}
-
 .inventory-dialog__title {
-  margin-top: 18px;
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 650;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  margin-top: 12px;
+  font-size: 28px;
+  font-weight: 700;
 }
 
 .inventory-dialog__description {
-  max-width: 34em;
   margin: 10px 0 0;
   color: var(--text-secondary);
-  line-height: 1.82;
-}
-
-.inventory-dialog__flags {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.inventory-dialog__flag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  background: rgba(242, 190, 125, 0.12);
-  color: #ffe0b2;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  line-height: 1.75;
 }
 
 .inventory-dialog__summary {
   margin-bottom: 24px;
 }
 
+.inventory-dialog__summary .summary-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: #f7faff;
+}
+
 .inventory-dialog__section {
   display: grid;
-  gap: 18px;
-  padding-top: 22px;
+  gap: 16px;
+  padding-top: 20px;
 }
 
 .inventory-dialog__section + .inventory-dialog__section {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--line-soft);
 }
 
 .inventory-dialog__section-head h3 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
-
-.inventory-dialog__section-head p {
-  margin: 8px 0 0;
-  color: var(--text-secondary);
-  line-height: 1.78;
+  font-size: 18px;
 }
 
 .inventory-dialog__grid {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -377,14 +325,6 @@ async function handleSubmit() {
 }
 
 @media (max-width: 1024px) {
-  .inventory-dialog__header {
-    flex-direction: column;
-  }
-
-  .inventory-dialog__flags {
-    justify-content: flex-start;
-  }
-
   .inventory-dialog__grid,
   .inventory-dialog__grid--final {
     grid-template-columns: 1fr 1fr;

@@ -2,37 +2,31 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { getDefaultWorkspacePath } from '@/modules/system/toolbox'
 import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
 const authStore = useAuthStore()
 
 const primaryActionLabel = computed(() => {
-  return authStore.isAuthenticated ? 'Return to Console' : 'Return to Login'
+  return authStore.isAuthenticated ? '返回工作台' : '返回登录页'
 })
 
 async function handlePrimaryAction() {
-  await router.replace(authStore.isAuthenticated ? '/inventory' : '/login')
-}
-
-function handleBack() {
-  router.back()
+  await router.replace(authStore.isAuthenticated ? getDefaultWorkspacePath() : '/login')
 }
 </script>
 
 <template>
   <div class="forbidden-page">
-    <section class="forbidden-panel glass-panel" v-reveal>
-      <span class="eyebrow">Access Control</span>
-      <h1 class="forbidden-panel__title">This step is not available to the current account.</h1>
-      <p class="forbidden-panel__description">
-        The current view is outside the available permission scope. Return to the previous page or go back to the
-        main console view.
-      </p>
+    <section class="forbidden-card surface-panel">
+      <span class="page-kicker">访问受限</span>
+      <h1>当前账号无权访问该页面。</h1>
+      <p>请返回首页或使用具备权限的账号重新登录。</p>
 
-      <div class="forbidden-panel__actions">
+      <div class="forbidden-card__actions">
         <el-button type="primary" @click="handlePrimaryAction">{{ primaryActionLabel }}</el-button>
-        <el-button @click="handleBack">Go Back</el-button>
+        <el-button @click="router.replace('/')">返回首页</el-button>
       </div>
     </section>
   </div>
@@ -42,36 +36,33 @@ function handleBack() {
 .forbidden-page {
   display: grid;
   place-items: center;
-  width: var(--page-width);
+  width: min(100vw - 24px, 100vw - 24px);
   min-height: 100vh;
   padding: 24px 0;
   margin: 0 auto;
 }
 
-.forbidden-panel {
+.forbidden-card {
   display: grid;
-  gap: 22px;
-  width: min(720px, 100%);
-  padding: clamp(28px, 5vw, 48px);
+  gap: 20px;
+  width: min(540px, 100%);
+  padding: 32px;
   text-align: center;
 }
 
-.forbidden-panel__title {
+.forbidden-card h1 {
   margin: 0;
-  font-size: clamp(42px, 7vw, 72px);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.06em;
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.2;
 }
 
-.forbidden-panel__description {
-  max-width: 30em;
-  margin: 0 auto;
+.forbidden-card p {
+  margin: 0;
   color: var(--text-secondary);
-  line-height: 1.9;
+  line-height: 1.8;
 }
 
-.forbidden-panel__actions {
+.forbidden-card__actions {
   display: flex;
   justify-content: center;
   gap: 12px;

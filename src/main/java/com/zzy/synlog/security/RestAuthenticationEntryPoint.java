@@ -31,6 +31,6 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getWriter(), ApiResponse.failure(40100, "Unauthorized or session expired"));
+        objectMapper.writeValue(response.getWriter(), ApiResponse.failure(40100, "未授权或会话已过期"));
     }
 }

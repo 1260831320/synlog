@@ -10,8 +10,8 @@ const demoUsers: Record<string, { password: string; user: UserProfile }> = {
     user: {
       id: 1,
       username: 'demo.admin',
-      name: 'System Admin',
-      roleName: 'Platform Admin',
+      name: '系统管理员',
+      roleName: '平台管理员',
     },
   },
   'demo.viewer': {
@@ -19,32 +19,34 @@ const demoUsers: Record<string, { password: string; user: UserProfile }> = {
     user: {
       id: 2,
       username: 'demo.viewer',
-      name: 'Reviewer',
-      roleName: 'Read Only',
+      name: '审阅人员',
+      roleName: '只读账号',
     },
   },
 }
 
 const currentManual: UserManualDocument = {
-  title: 'Synlog User Manual',
-  version: '0.1.0',
-  summary: 'Login, mock authentication, manual entry, and reserved backend contracts are available in this build.',
+  title: 'ToolBox 使用手册',
+  version: '0.2.0',
+  summary: '当前版本提供首页、介绍页、手册页、登录页以及库存台账、导入任务、文档工具等业务入口。',
   sourceType: 'INLINE',
   contentType: 'TEXT',
   content: [
-    '1. Login',
-    '- Use demo.admin / toolbox to enter the console in mock mode.',
+    '1. 首页入口',
+    '- 首页首屏提供登录按钮、使用手册按钮和业务入口卡片。',
+    '- 未登录点击业务入口会统一跳转到登录页。',
     '',
-    '2. Authentication plan',
-    '- Frontend currently uses mock handlers.',
-    '- Backend already reserves Spring Security and Redis-based token storage contracts.',
+    '2. 登录与权限',
+    '- Mock 模式下可使用 demo.admin / toolbox 登录。',
+    '- 登录成功后，如果有 redirect 参数则返回目标业务页，否则返回首页。',
     '',
-    '3. User manual entry',
-    '- The login page button calls /api/system/manual/current.',
-    '- The response can later switch from inline content to OSS URL without changing the button entry.',
+    '3. 业务模块',
+    '- 库存台账：支持查询、分页和表单维护。',
+    '- 导入任务：展示上传、解析、校验、入库和结果反馈。',
+    '- 文档工具：当前为占位模块，用于后续扩展。',
   ].join('\n'),
   ossUrl: null,
-  lastUpdatedAt: '2026-03-19T00:00:00Z',
+  lastUpdatedAt: '2026-03-20T00:00:00Z',
 }
 
 function createLoginResult(user: UserProfile): LoginResult {
@@ -78,13 +80,13 @@ export async function handleSystemMockRequest(options: RequestOptions): Promise<
     const command = readBody<LoginCommand>(options.data)
 
     if (!command.username || !command.password) {
-      return fail('Username and password are required', 40001)
+      return fail('账号和密码不能为空', 40001)
     }
 
     const matchedUser = demoUsers[command.username]
 
     if (!matchedUser || matchedUser.password !== command.password) {
-      return fail('Invalid username or password', 40101)
+      return fail('账号或密码错误', 40101)
     }
 
     return success<LoginResult>(createLoginResult(matchedUser.user))
@@ -100,14 +102,14 @@ export async function handleSystemMockRequest(options: RequestOptions): Promise<
     const authorization = resolveAuthorization(options.headers)
 
     if (!authorization.startsWith('Bearer syn_mock_')) {
-      return fail('Unauthorized or session expired', 40100)
+      return fail('未授权或会话已过期', 40100)
     }
 
     const username = authorization.replace('Bearer syn_mock_', '').trim()
     const matchedUser = demoUsers[username]
 
     if (!matchedUser) {
-      return fail('Unauthorized or session expired', 40100)
+      return fail('未授权或会话已过期', 40100)
     }
 
     return success<LoginResult>(createLoginResult(matchedUser.user))

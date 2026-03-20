@@ -38,12 +38,12 @@ public class MockAuthApplicationService implements AuthApplicationService {
                 "demo.admin",
                 new DemoAccount(
                         passwordEncoder.encode("toolbox"),
-                        new UserProfileResponse(1L, "demo.admin", "System Admin", "Platform Admin")
+                        new UserProfileResponse(1L, "demo.admin", "系统管理员", "平台管理员")
                 ),
                 "demo.viewer",
                 new DemoAccount(
                         passwordEncoder.encode("toolbox"),
-                        new UserProfileResponse(2L, "demo.viewer", "Reviewer", "Read Only")
+                        new UserProfileResponse(2L, "demo.viewer", "审阅员", "只读账号")
                 )
         );
     }
@@ -53,7 +53,7 @@ public class MockAuthApplicationService implements AuthApplicationService {
         DemoAccount account = demoAccounts.get(request.username());
 
         if (account == null || !passwordEncoder.matches(request.password(), account.passwordHash())) {
-            throw new BadCredentialsException("Invalid username or password");
+            throw new BadCredentialsException("用户名或密码错误");
         }
 
         Instant expiresAt = Instant.now().plus(authProperties.getTokenTtl());
@@ -73,11 +73,11 @@ public class MockAuthApplicationService implements AuthApplicationService {
     @Override
     public LoginResponse currentSession(String token) {
         if (!StringUtils.hasText(token)) {
-            throw new BadCredentialsException("Missing access token");
+            throw new BadCredentialsException("缺少访问 Token");
         }
 
         StoredTokenSession session = authTokenStore.find(token)
-                .orElseThrow(() -> new BadCredentialsException("Session expired, please login again"));
+                .orElseThrow(() -> new BadCredentialsException("会话已过期，请重新登录"));
 
         return new LoginResponse(session.token(), "Bearer", session.expiresAt(), session.user());
     }
