@@ -45,7 +45,7 @@ function handleWorkspaceAction() {
         <span class="portal-topbar__mark">TB</span>
         <span class="portal-topbar__text">
           <strong>ToolBox</strong>
-          <small>企业内部工具平台</small>
+          <small>库存与导入工作台</small>
         </span>
       </RouterLink>
     </div>

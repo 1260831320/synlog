@@ -2,8 +2,8 @@
 import { onMounted, ref } from 'vue'
 
 import { getCurrentManual } from '@/modules/system/api'
-import PortalTopBar from '@/modules/system/components/PortalTopBar.vue'
 import ManualDocumentPanel from '@/modules/system/components/ManualDocumentPanel.vue'
+import PortalTopBar from '@/modules/system/components/PortalTopBar.vue'
 import type { UserManualDocument } from '@/modules/system/types'
 
 const loading = ref(false)
@@ -17,7 +17,7 @@ async function fetchManual() {
   try {
     manual.value = await getCurrentManual()
   } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : '请稍后重试'
+    errorMessage.value = error instanceof Error ? error.message : '请稍后重试。'
   } finally {
     loading.value = false
   }
@@ -34,13 +34,13 @@ onMounted(() => {
 
     <header class="manual-page__header">
       <div>
-        <span class="page-kicker">公开文档入口</span>
-        <h1>平台手册</h1>
-        <p>手册入口固定在顶部导航中，进入任何公开页面都能快速切回这里。</p>
+        <span class="page-kicker">业务手册</span>
+        <h1>系统使用手册</h1>
+        <p>手册围绕登录、库存台账、Excel 导入任务和资料查阅说明当前系统的使用方式。</p>
       </div>
 
       <div class="manual-page__actions">
-        <el-button type="primary" @click="fetchManual">刷新手册</el-button>
+        <el-button type="primary" @click="fetchManual">重新加载</el-button>
       </div>
     </header>
 

@@ -63,22 +63,22 @@ const summaryCards = computed(() => {
       {
         label: '命中记录',
         value: '加载中',
-        note: '正在读取库存台账数据。',
+        note: '正在读取符合条件的台账记录。',
       },
       {
         label: '当前页记录',
         value: '加载中',
-        note: '首次进入页面时先展示加载提示。',
+        note: '稍后展示当前页记录数量。',
       },
       {
         label: '当前页入库金额',
         value: '加载中',
-        note: '避免先闪出 0 再刷新成真实值。',
+        note: '稍后汇总当前页入库金额。',
       },
       {
         label: '当前页差价',
         value: '加载中',
-        note: '数据准备完成后再展示统计结果。',
+        note: '稍后汇总当前页差价结果。',
       },
     ]
   }
@@ -184,7 +184,7 @@ onMounted(() => {
         <span class="page-kicker">业务模块</span>
         <h1 class="page-title">库存台账</h1>
         <p class="page-description">
-          在同一张后台工具页中完成查询、分页和编辑，重点保留对业务日期、出入库对象和差价结果的快速定位能力。
+          按业务日期、出入库单位、设备名称和差价方向查询台账，并支持单条新增、编辑。
         </p>
       </div>
 
@@ -212,7 +212,7 @@ onMounted(() => {
       <header class="panel-header">
         <div>
           <h2 class="panel-title">筛选条件</h2>
-          <p class="panel-description">查询后默认回到第一页，条件集中维护，不在页面中分散存储。</p>
+          <p class="panel-description">按条件查询后默认回到第一页，便于重新查看结果。</p>
         </div>
       </header>
 
@@ -266,7 +266,7 @@ onMounted(() => {
         </div>
 
         <div class="table-footer inventory-page__footer">
-          <p class="page-caption">后台工具页保留较高信息密度，但交互保持稳定、直接。</p>
+          <p class="page-caption">条件修改后可直接查询或重置，减少重复录入。</p>
           <div class="panel-actions">
             <el-button @click="handleReset">重置</el-button>
             <el-button type="primary" @click="handleSearch">查询</el-button>
@@ -279,7 +279,7 @@ onMounted(() => {
       <header class="panel-header">
         <div>
           <h2 class="panel-title">台账明细</h2>
-          <p class="panel-description">差价单列展示，方便在同一张表中完成查看和编辑。</p>
+          <p class="panel-description">入库、出库和差价放在同一张表里，便于核对和维护。</p>
         </div>
       </header>
 

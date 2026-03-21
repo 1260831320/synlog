@@ -47,17 +47,17 @@ function openWorkspace() {
     <section class="portal-hero surface-panel">
       <div class="portal-hero__body">
         <div class="portal-hero__intro">
-          <span class="page-kicker">蓝白科技风工作入口</span>
-          <h1>把常用工具固定在可见区域，登录后直接执行任务。</h1>
+          <span class="page-kicker">业务工作入口</span>
+          <h1>登录后直接处理库存台账、Excel 导入和资料查阅。</h1>
           <p>
-            首页首屏保留登录、手册和核心业务入口。进入工作台后，业务模块留在左侧，公共页面入口留在顶部，减少来回寻找按钮的额外操作。
+            首页只保留当前业务相关入口。登录、使用手册和核心模块都可直接进入，减少与业务无关的跳转和查找。
           </p>
 
           <div class="portal-hero__cta">
             <el-button type="primary" @click="authStore.isAuthenticated ? openWorkspace() : router.push('/login')">
               {{ authStore.isAuthenticated ? '进入工作台' : '立即登录' }}
             </el-button>
-            <el-button @click="router.push('/manual')">查看手册</el-button>
+            <el-button @click="router.push('/manual')">查看使用手册</el-button>
           </div>
 
           <div class="portal-status">
@@ -66,8 +66,8 @@ function openWorkspace() {
               <strong>{{ sessionSummary }}</strong>
             </div>
             <div class="portal-status__item">
-              <span>入口策略</span>
-              <strong>业务入口未登录时统一跳转到登录页</strong>
+              <span>访问规则</span>
+              <strong>业务页面需登录后访问</strong>
             </div>
           </div>
         </div>
@@ -75,8 +75,8 @@ function openWorkspace() {
         <div class="portal-hero__panel">
           <div class="portal-panel">
             <div class="portal-panel__head">
-              <span class="page-kicker">快捷入口</span>
-              <strong>常用模块</strong>
+              <span class="page-kicker">业务入口</span>
+              <strong>当前可用模块</strong>
             </div>
 
             <div class="portal-entry-grid">

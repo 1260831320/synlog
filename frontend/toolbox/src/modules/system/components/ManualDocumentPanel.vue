@@ -41,36 +41,36 @@ const formattedUpdatedAt = computed(() => {
 
       <div class="manual-panel__meta">
         <div class="manual-meta-item">
-          <span>最近更新</span>
+          <span>更新时间</span>
           <strong>{{ formattedUpdatedAt }}</strong>
         </div>
         <div class="manual-meta-item">
-          <span>内容来源</span>
-          <strong>{{ manual.sourceType === 'INLINE' ? '平台内置' : 'OSS 地址' }}</strong>
+          <span>手册来源</span>
+          <strong>{{ manual.sourceType === 'INLINE' ? '系统内置' : 'OSS 文档' }}</strong>
         </div>
         <div class="manual-meta-item">
-          <span>阅读方式</span>
-          <strong>{{ manual.contentType === 'TEXT' ? '纯文本' : 'Markdown' }}</strong>
+          <span>内容格式</span>
+          <strong>{{ manual.contentType === 'TEXT' ? '文本内容' : 'Markdown' }}</strong>
         </div>
       </div>
 
       <div class="manual-panel__content">
-        {{ manual.content || '当前版本暂未提供内联手册内容。' }}
+        {{ manual.content || '当前未配置手册正文。' }}
       </div>
 
       <div v-if="manual.ossUrl" class="manual-panel__footer">
-        <a :href="manual.ossUrl" target="_blank" rel="noreferrer">打开外部手册</a>
+        <a :href="manual.ossUrl" target="_blank" rel="noreferrer">打开外部文档</a>
       </div>
     </template>
 
     <el-result
       v-else-if="errorMessage"
       icon="error"
-      title="手册加载失败"
+      title="手册获取失败"
       :sub-title="errorMessage"
     />
 
-    <el-empty v-else description="当前暂无可展示的手册内容。" />
+    <el-empty v-else description="当前没有可显示的手册内容。" />
   </section>
 </template>
 

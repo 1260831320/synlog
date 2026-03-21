@@ -51,8 +51,8 @@ async function handleSubmit() {
     <section class="login-card surface-panel">
       <div class="login-card__header">
         <span class="page-kicker">账号登录</span>
-        <h1>登录 ToolBox</h1>
-        <p>输入账号和密码后进入平台。</p>
+        <h1>登录业务工作台</h1>
+        <p>登录后进入库存台账、导入任务和资料中心。</p>
       </div>
 
       <el-form
@@ -94,7 +94,7 @@ async function handleSubmit() {
       </el-form>
 
       <p v-if="isMockMode" class="login-card__tip">
-        Mock 环境可使用 `demo.admin / toolbox` 或 `demo.viewer / toolbox`。
+        测试环境可使用 `demo.admin / toolbox` 或 `demo.viewer / toolbox` 登录。
       </p>
     </section>
   </div>

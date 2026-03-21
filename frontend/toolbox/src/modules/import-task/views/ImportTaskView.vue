@@ -30,10 +30,10 @@ const statusOptions = [
 ]
 
 const pipelineStages = [
-  '上传文件',
-  '解析结构',
-  '校验规则',
-  '写入业务表',
+  '上传 Excel',
+  '解析表头与明细',
+  '校验业务字段',
+  '写入库存数据',
   '反馈结果',
 ]
 
@@ -51,12 +51,12 @@ const summaryCards = computed(() => {
       {
         label: '完成任务',
         value: '加载中',
-        note: '首次进入页面先展示轻提示。',
+        note: '稍后展示已完成任务数量。',
       },
       {
         label: '失败任务',
         value: '加载中',
-        note: '等待真实数据返回后再展示统计结果。',
+        note: '稍后展示失败任务数量。',
       },
     ]
   }
@@ -150,7 +150,7 @@ onMounted(() => {
         <span class="page-kicker">业务模块</span>
         <h1 class="page-title">导入任务</h1>
         <p class="page-description">
-          上传文件只是任务开始。页面需要持续展示解析、校验、入库和结果反馈，而不是只给一条瞬时提示。
+          用于跟踪 Excel 上传后的解析、校验、入库结果，便于定位失败原因并回看处理情况。
         </p>
       </div>
 
@@ -191,7 +191,7 @@ onMounted(() => {
         >
           <div class="import-page__upload">
             <strong>{{ uploading ? '正在创建导入任务...' : '拖拽文件到这里，或点击上传' }}</strong>
-            <p>上传成功不等于导入完成，系统会继续执行解析、校验和入库。</p>
+            <p>上传成功后系统仍会继续解析、校验并写入业务数据。</p>
           </div>
         </el-upload>
       </div>
@@ -199,8 +199,8 @@ onMounted(() => {
       <div class="section-shell surface-panel">
         <header class="panel-header">
           <div>
-            <h2 class="panel-title">流程阶段</h2>
-            <p class="panel-description">导入结果必须可追踪，每个阶段都应可解释。</p>
+            <h2 class="panel-title">处理环节</h2>
+            <p class="panel-description">导入结果需要可追踪，便于核对每一步处理状态。</p>
           </div>
         </header>
 
@@ -214,7 +214,7 @@ onMounted(() => {
       <header class="panel-header">
         <div>
           <h2 class="panel-title">当前关注任务</h2>
-          <p class="panel-description">最近任务或当前上传任务会优先显示在这里。</p>
+          <p class="panel-description">最近创建或当前上传的任务会优先显示在这里。</p>
         </div>
       </header>
 
@@ -282,7 +282,7 @@ onMounted(() => {
         </div>
 
         <div class="table-footer import-page__footer">
-          <p class="page-caption">失败原因、操作人和统计结果在同一张列表里统一展示。</p>
+          <p class="page-caption">支持按任务编号、文件名和状态统一检索。</p>
           <div class="panel-actions">
             <el-button @click="handleReset">重置</el-button>
             <el-button type="primary" @click="handleSearch">查询</el-button>
@@ -319,7 +319,7 @@ onMounted(() => {
 
       <div class="table-footer">
         <p class="page-caption">
-          {{ hasLoaded ? `共 ${total} 个任务，后续可继续挂接明细和日志入口。` : '正在准备导入任务数据...' }}
+          {{ hasLoaded ? `共 ${total} 个任务，可按编号或状态持续追踪处理结果。` : '正在准备导入任务数据...' }}
         </p>
         <el-pagination
           :current-page="query.pageNum"
