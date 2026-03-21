@@ -29,6 +29,11 @@ This repository now contains:
 - Fields beyond the current fixed schema should go into JSON extension fields.
 - Field metadata should be registered in a definition table before frontend/backend usage expands around it.
 
+## Search tooling
+
+- Prefer `rg` for text search and `rg --files` for file listing when available.
+- If the current terminal cannot resolve `rg`, check whether ripgrep is on `PATH` first, then temporarily fall back to PowerShell `Get-ChildItem` / `Select-String`.
+
 ## AGENTS maintenance
 
 - Update this `AGENTS.md` after each major feature is implemented.
@@ -42,3 +47,4 @@ This repository now contains:
 - 2026-03-20: Reworked `frontend/toolbox` into a blue-white enterprise toolbox portal with public home/intro/manual routes, a simplified login screen, protected `/workspace/*` business routes, and restrained backend-style inventory/import pages.
 - 2026-03-20: Added sticky top navigation for public pages, a fixed left-side workspace module rail, and Enter-to-submit behavior on the login page, then merged and pushed the result to `origin/develop`.
 - 2026-03-20: Added a collapsible workspace sidebar and initial-loading UI hints for business pages so tables keep more horizontal space and no longer flash temporary `0` values before data arrives, then merged and pushed the result to `origin/develop`.
+- 2026-03-21: Updated frontend manual content and public/workspace copy so the interface now centers on inventory ledger work, Excel import tracking, and document lookup.

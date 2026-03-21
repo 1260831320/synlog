@@ -19,7 +19,7 @@ const routes: RouteRecordRaw[] = [
     name: 'intro',
     component: () => import('@/modules/system/views/LandingView.vue'),
     meta: {
-      title: '介绍页',
+      title: '业务说明',
     },
   },
   {
@@ -78,7 +78,7 @@ const routes: RouteRecordRaw[] = [
         name: 'document-center',
         component: () => import('@/modules/system/views/ToolPlaceholderView.vue'),
         meta: {
-          title: '文档工具',
+          title: '资料中心',
           requiresAuth: true,
         },
       },

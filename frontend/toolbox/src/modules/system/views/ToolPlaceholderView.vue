@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const todoList = [
-  '挂接制度文件和模板目录',
-  '接入全文检索与分类筛选',
-  '补充下载记录和访问日志',
+  '按分类维护制度文件与操作指引',
+  '统一下载导入模板和示例文件',
+  '记录资料更新时间与适用范围',
 ]
 </script>
 
@@ -10,42 +10,42 @@ const todoList = [
   <div class="workspace-page">
     <header class="page-header">
       <div>
-        <span class="page-kicker">占位业务模块</span>
-        <h1 class="page-title">文档工具</h1>
+        <span class="page-kicker">业务模块</span>
+        <h1 class="page-title">资料中心</h1>
         <p class="page-description">
-          这是预留给后续内部文档管理能力的占位页，用于演示首页业务入口、登录守卫和工作台扩展方式。
+          集中查看制度文件、导入模板和操作指引，避免线下分散传递造成版本不一致。
         </p>
       </div>
 
       <div class="page-actions">
         <el-button>新增目录</el-button>
-        <el-button type="primary">上传模板</el-button>
+        <el-button type="primary">上传资料</el-button>
       </div>
     </header>
 
     <section class="summary-grid">
       <article class="summary-card surface-panel">
         <span class="summary-card__label">当前状态</span>
-        <strong class="summary-card__value">模块占位</strong>
-        <p class="summary-card__note">当前页面用于承接业务入口卡片和后续模块扩展。</p>
+        <strong class="summary-card__value">资料入口已接入</strong>
+        <p class="summary-card__note">当前页面已纳入统一导航、登录守卫和工作台布局。</p>
       </article>
       <article class="summary-card surface-panel">
-        <span class="summary-card__label">建议下一步</span>
-        <strong class="summary-card__value">先做目录与检索</strong>
-        <p class="summary-card__note">优先保证资料可查找，再继续做审批或分享能力。</p>
+        <span class="summary-card__label">重点内容</span>
+        <strong class="summary-card__value">模板与制度文件</strong>
+        <p class="summary-card__note">优先沉淀导入模板、业务说明和制度文件。</p>
       </article>
       <article class="summary-card surface-panel">
-        <span class="summary-card__label">路由形态</span>
-        <strong class="summary-card__value">已接入工作台</strong>
-        <p class="summary-card__note">该模块已纳入统一布局、权限和首页入口配置。</p>
+        <span class="summary-card__label">使用目标</span>
+        <strong class="summary-card__value">统一版本口径</strong>
+        <p class="summary-card__note">让操作人员从同一入口查看最新版资料。</p>
       </article>
     </section>
 
     <section class="section-shell surface-panel">
       <header class="panel-header">
         <div>
-          <h2 class="panel-title">模块规划</h2>
-          <p class="panel-description">保持页面克制，只展示当前占位模块需要的关键信息。</p>
+          <h2 class="panel-title">建设重点</h2>
+          <p class="panel-description">当前先明确资料中心承担的实际用途。</p>
         </div>
       </header>
 

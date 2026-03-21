@@ -50,7 +50,7 @@ async function handleLogout() {
           <span class="workspace-shell__mark">TB</span>
           <span class="workspace-shell__brand-text">
             <strong>ToolBox</strong>
-            <small>企业后台工具箱</small>
+            <small>库存与导入工作台</small>
           </span>
         </RouterLink>
 
@@ -83,7 +83,7 @@ async function handleLogout() {
           <div class="workspace-sidebar__heading-main">
             <span v-if="!sidebarCollapsed" class="page-kicker">业务入口</span>
             <h2 v-if="!sidebarCollapsed">{{ currentPageTitle }}</h2>
-            <p v-if="!sidebarCollapsed">左侧入口支持折叠，尽量把空间留给右侧主工作区。</p>
+            <p v-if="!sidebarCollapsed">左侧保留常用模块，右侧用于查询、录入和任务处理。</p>
           </div>
 
           <el-button

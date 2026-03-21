@@ -12,24 +12,24 @@ const authStore = useAuthStore()
 
 const featureBlocks = [
   {
-    title: '固定导航减少来回跳转',
-    description: '首页、介绍页和手册页的公共入口固定在顶部，业务模块固定在工作台左侧。',
+    title: '库存台账集中维护',
+    description: '支持按业务日期、出入库单位、设备名称和差价方向查询，并在列表中直接维护记录。',
   },
   {
-    title: '业务页保持后台工具标准',
-    description: '标题区、查询区、表格区和状态反馈都围绕执行效率组织，而不是展示叙事。',
+    title: 'Excel 导入全程留痕',
+    description: '文件上传后生成任务，持续展示解析、校验、入库结果和失败原因。',
   },
   {
-    title: '交互动作保持克制',
-    description: '介绍页保留适度的缓动效果，进入业务模块后只保留必要的操作反馈。',
+    title: '资料与手册统一入口',
+    description: '制度文件、导入模板和操作指引集中查阅，减少口径不一致。',
   },
 ]
 
 const roadmap = [
-  '登录与会话控制',
-  '库存台账查询与维护',
-  'Excel 导入任务追踪',
-  '文档工具等扩展模块接入',
+  '登录并进入工作台',
+  '查询或维护库存台账',
+  '上传 Excel 并跟踪导入任务',
+  '查阅资料中心与使用手册',
 ]
 
 function openEntry(entry: ToolboxEntry) {
@@ -50,10 +50,10 @@ function openEntry(entry: ToolboxEntry) {
     <PortalTopBar />
 
     <section class="landing-hero" v-reveal>
-      <span class="page-kicker">平台介绍页</span>
-      <h1>把入口放在固定位置，让页面滚动不再打断操作路径。</h1>
+      <span class="page-kicker">业务说明</span>
+      <h1>围绕台账维护、Excel 导入和资料查阅组织工作入口。</h1>
       <p>
-        介绍页可以有适度的展示感，但顶部导航保持固定，用户在阅读过程中依然能快速切回首页、手册或工作台。
+        当前公开页面只保留业务说明和手册入口，登录后进入工作台处理具体业务，减少无关展示内容对操作路径的干扰。
       </p>
 
       <div class="landing-hero__actions">
@@ -65,10 +65,10 @@ function openEntry(entry: ToolboxEntry) {
     <section class="landing-section">
       <div class="landing-story surface-panel" v-reveal="80">
         <div class="landing-story__copy">
-          <span class="page-kicker">设计原则</span>
-          <h2>入口固定，内容专注，动作简洁。</h2>
+          <span class="page-kicker">当前能力</span>
+          <h2>先把日常高频动作收拢到一个入口。</h2>
           <p>
-            首页面向平台入口，介绍页建立专业感，业务页回归效率优先。导航布局尽量稳定，避免把常用操作藏在滚动很远的位置。
+            当前版本围绕库存台账和导入任务展开，资料中心用于集中查看模板、制度文件和操作说明，保证日常处理路径清晰直接。
           </p>
         </div>
 
@@ -89,8 +89,8 @@ function openEntry(entry: ToolboxEntry) {
     <section class="landing-section">
       <div class="landing-roadmap surface-panel">
         <div class="landing-roadmap__aside" v-reveal="80">
-          <span class="page-kicker">能力演进</span>
-          <h2>先把核心流程做顺，再扩展更多内部工具。</h2>
+          <span class="page-kicker">使用路径</span>
+          <h2>从登录、处理到查阅，路径尽量保持直接。</h2>
         </div>
 
         <ol class="landing-roadmap__steps">
@@ -106,7 +106,7 @@ function openEntry(entry: ToolboxEntry) {
       <div class="landing-entries">
         <header class="landing-entries__header" v-reveal="60">
           <span class="page-kicker">可进入模块</span>
-          <h2>在介绍页也能直接进入当前工具能力。</h2>
+          <h2>需要处理业务时可直接进入对应模块。</h2>
         </header>
 
         <div class="landing-entry-grid">
